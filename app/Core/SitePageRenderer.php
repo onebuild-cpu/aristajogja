@@ -2,8 +2,6 @@
 namespace App\Core;
 
 use PDO;
-use App\Models\ArticleModel;
-use App\Models\CategoryModel;
 use App\Models\PageModel;
 use App\Models\SeoMetaModel;
 
@@ -24,14 +22,10 @@ class SitePageRenderer
         );
     }
 
-    /**
-     * Proses shortcode dinamis seperti {{LATEST_ARTICLES:3}} dan {{BYD_MODELS}}
-     */
     public static function expandShortcodes(PDO $pdo, string $html): string
     {
         $base = rtrim((string) ($GLOBALS['base'] ?? ''), '/');
 
-        // 1. {{LATEST_ARTICLES}} atau {{LATEST_ARTICLES:6}}
         if (strpos($html, '{{LATEST_ARTICLES') !== false) {
             $html = (string) preg_replace_callback('/\{\{LATEST_ARTICLES(?::(\d+))?\}\}/', static function ($m) use ($pdo, $base) {
                 $limit = isset($m[1]) ? max(1, min(12, (int) $m[1])) : 3;
@@ -68,7 +62,6 @@ class SitePageRenderer
             }, $html);
         }
 
-        // 2. {{BYD_MODELS}} atau {{CATEGORY_MODELS:byd}}
         if (strpos($html, '{{BYD_MODELS}}') !== false || strpos($html, '{{CATEGORY_MODELS:') !== false) {
             $html = str_replace('{{BYD_MODELS}}', '{{CATEGORY_MODELS:byd}}', $html);
             $html = (string) preg_replace_callback('/\{\{CATEGORY_MODELS:([a-z0-9-]+)\}\}/', static function ($m) use ($pdo, $base) {

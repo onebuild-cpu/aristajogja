@@ -154,3 +154,13 @@ QUESTIONS: <or "none">
 ## 8. Out of scope (globally, until a task says otherwise)
 
 Scraping or auto-fetching prices, marketplace APIs, payments, shopping cart, public user registration, comments or reviews, multi-language UI, REST API, JavaScript frameworks, email, WhatsApp, caching layers, any rewrite of `app/Core/*`.
+
+## Digital Brochure Pages, Shortcodes & Custom Styling
+
+- **Brochure Pages (`/byd/{slug}`):** Dibuat di **Dashboard -> Pages** pada kategori `BYD`. Mendukung raw HTML + inline `<style>` & `<script>` (atribut `nonce` CSP disuntikkan otomatis oleh `SitePageRenderer::injectNonce()`).
+- **Core Site Overrides (`site-pages`):** Halaman inti dapat di-override melalui kategori `System / Site Pages` dengan slug `home` (`/`), `about` (`/about`), `how-it-works` (`/how-it-works`), `contact` (`/contact`), `artikel` (hero atas `/artikel`), `privacy`, `terms`, dan `disclosure`. Jika belum ada atau `draft`, sistem fallback ke view PHP bawaan.
+- **Database Query Shortcodes (di dalam `html_content`):**
+  - `{{LATEST_ARTICLES}}` atau `{{LATEST_ARTICLES:6}}` (1–12 artikel `published` terbaru) -> merender `.arista-articles-grid > div > article.arista-article-card` (`img.card-img-top`, `h3.card-title`, `p.card-text`, `a.btn`).
+  - `{{BYD_MODELS}}` atau `{{CATEGORY_MODELS:slug}}` -> merender `.arista-models-grid > div > div.arista-model-card` (`span.badge`, `h3.card-title`, `a.btn.btn-primary`).
+- **Custom Styling:** Gunakan `<style>` inline di dalam halaman untuk menargetkan `.arista-models-grid .arista-model-card` dan `.arista-articles-grid .arista-article-card` tanpa mengubah CSS global.
+- **Media & Editor:** Gambar diunggah via **Dashboard -> Media** (auto-konversi `.webp` ke `/uploads/media/`). Editor mendukung Emmet-lite (`section`, `.class`, `#id`, `figure`, `blockquote`, `cite` + `Tab`).
