@@ -166,9 +166,31 @@ $router->addRoute('dashboard/articles/(\d+)/update', 'AdminBlogController', 'upd
 $router->addRoute('dashboard/articles/(\d+)/delete', 'AdminBlogController', 'delete');
 $router->addRoute('dashboard/articles/(\d+)/toggle', 'AdminBlogController', 'toggleStatus');
 
+
+// Categories module (admin, root)
+$router->addRoute('dashboard/categories', 'AdminCategoryController', 'index');
+$router->addRoute('dashboard/categories/create', 'AdminCategoryController', 'create');
+$router->addRoute('dashboard/categories/store', 'AdminCategoryController', 'store');
+$router->addRoute('dashboard/categories/(\d+)/edit', 'AdminCategoryController', 'edit');
+$router->addRoute('dashboard/categories/(\d+)/update', 'AdminCategoryController', 'update');
+$router->addRoute('dashboard/categories/(\d+)/delete', 'AdminCategoryController', 'delete');
+
+// Digital brochure pages module (root only)
+$router->addRoute('dashboard/pages', 'AdminPageController', 'index');
+$router->addRoute('dashboard/pages/create', 'AdminPageController', 'create');
+$router->addRoute('dashboard/pages/store', 'AdminPageController', 'store');
+$router->addRoute('dashboard/pages/(\d+)/edit', 'AdminPageController', 'edit');
+$router->addRoute('dashboard/pages/(\d+)/update', 'AdminPageController', 'update');
+$router->addRoute('dashboard/pages/(\d+)/delete', 'AdminPageController', 'delete');
+
 // Settings module (admin, root)
 $router->addRoute('dashboard/settings', 'AdminSettingController', 'index');
 $router->addRoute('dashboard/settings/update', 'AdminSettingController', 'update');
+
+
+// Public category hub & digital brochure routes (e.g. /byd and /byd/seal) - MUST stay last
+$router->addRoute('([a-z0-9-]+)', 'PublicBrochureController', 'category');
+$router->addRoute('([a-z0-9-]+)/([a-z0-9-]+)', 'PublicBrochureController', 'show');
 
 // Dispatch request - FIXED FOR SUBDIRECTORY
 $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);

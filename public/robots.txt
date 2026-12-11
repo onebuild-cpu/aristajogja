@@ -39,3 +39,5 @@ Allow: /
 Sitemap: https://aristajogja.com/sitemap.xml
 Sitemap: https://aristajogja.com/sitemap-articles.xml
 Sitemap: https://aristajogja.com/sitemap-search.xml
+Sitemap: https://aristajogja.com/sitemap-pages.xml
+Sitemap: https://aristajogja.com/sitemap-search.xml
