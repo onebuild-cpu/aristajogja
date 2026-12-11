@@ -65,7 +65,12 @@ $actionUrl = $isEdit ? ($base . '/dashboard/pages/' . (int) $page['id'] . '/upda
                                 </div>
 
                                 <div class="mb-3">
-                                    <label for="html_content" class="form-label">HTML Brochure Script (with Inline &lt;style&gt; &amp; &lt;script&gt;)</label>
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label for="html_content" class="form-label mb-0">HTML Brochure Script (with Inline &lt;style&gt; &amp; &lt;script&gt;)</label>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" id="openMediaPickerBtn">
+                                            <i class="bi bi-images"></i> Upload / Insert Image
+                                        </button>
+                                    </div>
                                     <textarea class="form-control font-monospace" id="html_content" name="html_content" rows="18" placeholder="<style>...</style>&#10;<section>...</section>&#10;<script>...</script>" required><?= htmlspecialchars((string) ($old['html_content'] ?? '')) ?></textarea>
                                     <div class="form-text">Header &amp; Footer are inherited automatically. Inline <code>&lt;script&gt;</code> tags automatically receive the CSP nonce.</div>
                                 </div>
@@ -131,4 +136,151 @@ $actionUrl = $isEdit ? ($base . '/dashboard/pages/' . (int) $page['id'] . '/upda
         </section>
     </div>
 </div>
+
+<!-- Media Picker Modal -->
+<div class="modal fade" id="mediaPickerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Media Library &mdash; Upload or Insert into Brochure</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="border rounded p-3 mb-3 bg-light">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold mb-1">Upload New Image(s)</label>
+                            <input type="file" class="form-control form-control-sm" id="modalMediaFiles" accept="image/jpeg,image/png,image/gif,image/webp" multiple>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Title (optional)</label>
+                            <input type="text" class="form-control form-control-sm" id="modalMediaTitle" placeholder="BYD Seal Hero">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Alt Text</label>
+                            <input type="text" class="form-control form-control-sm" id="modalMediaAlt" placeholder="BYD Seal Exterior">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-sm btn-primary w-100" id="modalMediaUploadBtn">Upload</button>
+                        </div>
+                    </div>
+                    <div id="modalMediaFeedback" class="small mt-2"></div>
+                </div>
+                <div class="row g-3" id="modalMediaGrid">
+                    <div class="col-12 text-center text-muted py-4">Loading images...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php require_once __DIR__ . '/../../layouts/footer.php'; ?>
+<script nonce="<?= $nonce ?>">
+(function() {
+    var base = <?= json_encode($base) ?>;
+    var csrf = <?= json_encode(\App\Core\CsrfProtection::getToken()) ?>;
+    var modalEl = document.getElementById('mediaPickerModal');
+    var grid = document.getElementById('modalMediaGrid');
+    var textarea = document.getElementById('html_content');
+    var feedback = document.getElementById('modalMediaFeedback');
+    var bsModal = null;
+
+    function insertAtCursor(snippet) {
+        var start = textarea.selectionStart || 0;
+        var end = textarea.selectionEnd || 0;
+        var val = textarea.value;
+        textarea.value = val.substring(0, start) + snippet + val.substring(end);
+        textarea.focus();
+        textarea.selectionStart = textarea.selectionEnd = start + snippet.length;
+        if (bsModal) bsModal.hide();
+    }
+
+    function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function(m) {
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+        });
+    }
+
+    function renderGrid(items) {
+        if (!items || !items.length) {
+            grid.innerHTML = '<div class="col-12 text-center text-muted py-4">No images yet. Upload your first brochure image above.</div>';
+            return;
+        }
+        grid.innerHTML = items.map(function(item) {
+            var imgTag = '<img src="' + escapeHtml(item.file_path) + '" alt="' + escapeHtml(item.alt_text) + '" class="img-fluid" loading="lazy">';
+            return '<div class="col-6 col-md-3">' +
+                '<div class="card h-100">' +
+                    '<div class="ratio ratio-16x9 bg-light border-bottom overflow-hidden">' +
+                        '<img src="' + escapeHtml(item.url) + '" class="object-fit-cover w-100 h-100">' +
+                    '</div>' +
+                    '<div class="card-body p-2 d-flex flex-column">' +
+                        '<div class="small fw-semibold text-truncate mb-2">' + escapeHtml(item.title) + '</div>' +
+                        '<div class="d-grid gap-1 mt-auto">' +
+                            '<button type="button" class="btn btn-sm btn-primary insert-tag-btn" data-snippet="' + escapeHtml(imgTag) + '">Insert &lt;img&gt;</button>' +
+                            '<button type="button" class="btn btn-sm btn-outline-secondary insert-url-btn" data-url="' + escapeHtml(item.file_path) + '">Insert URL</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+
+        grid.querySelectorAll('.insert-tag-btn').forEach(function(b) {
+            b.addEventListener('click', function() { insertAtCursor(b.getAttribute('data-snippet')); });
+        });
+        grid.querySelectorAll('.insert-url-btn').forEach(function(b) {
+            b.addEventListener('click', function() { insertAtCursor(b.getAttribute('data-url')); });
+        });
+    }
+
+    function loadMedia() {
+        fetch(base + '/dashboard/media/list', { headers: { 'Accept': 'application/json' } })
+            .then(function(r) { return r.json(); })
+            .then(function(res) { if (res.ok) renderGrid(res.items); });
+    }
+
+    document.getElementById('openMediaPickerBtn').addEventListener('click', function() {
+        if (!bsModal && typeof bootstrap !== 'undefined') {
+            bsModal = new bootstrap.Modal(modalEl);
+        }
+        if (bsModal) bsModal.show();
+        loadMedia();
+    });
+
+    document.getElementById('modalMediaUploadBtn').addEventListener('click', function() {
+        var fileInput = document.getElementById('modalMediaFiles');
+        if (!fileInput.files || !fileInput.files.length) {
+            feedback.innerHTML = '<span class="text-danger">Please select at least one image.</span>';
+            return;
+        }
+        var fd = new FormData();
+        fd.append('csrf', csrf);
+        fd.append('ajax', '1');
+        fd.append('title', document.getElementById('modalMediaTitle').value);
+        fd.append('alt_text', document.getElementById('modalMediaAlt').value);
+        for (var i = 0; i < fileInput.files.length; i++) {
+            fd.append('images[]', fileInput.files[i]);
+        }
+        feedback.innerHTML = '<span class="text-muted">Uploading &amp; converting to WebP...</span>';
+        fetch(base + '/dashboard/media/upload', {
+            method: 'POST',
+            headers: { 'Accept': 'application/json' },
+            body: fd
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+            if (res.ok) {
+                feedback.innerHTML = '<span class="text-success">Uploaded! Click Insert below.</span>';
+                fileInput.value = '';
+                document.getElementById('modalMediaTitle').value = '';
+                document.getElementById('modalMediaAlt').value = '';
+                loadMedia();
+            } else {
+                feedback.innerHTML = '<span class="text-danger">' + escapeHtml(res.error || 'Upload failed') + '</span>';
+            }
+        })
+        .catch(function() {
+            feedback.innerHTML = '<span class="text-danger">Network error during upload.</span>';
+        });
+    });
+})();
+</script>

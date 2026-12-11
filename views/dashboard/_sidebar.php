@@ -35,6 +35,11 @@ if (!isset($currentPage)) {
             </li>
             <?php endif; ?>
             <li class="nav-item">
+                <a class="nav-link <?= ($currentPage === 'media') ? 'active' : '' ?>" href="<?= $base ?>/dashboard/media">
+                    <i class="bi bi-images"></i> Media
+                </a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link <?= ($currentPage === 'articles') ? 'active' : '' ?>" href="<?= $base ?>/dashboard/articles">
                     <i class="bi bi-file-earmark-text"></i> Articles
                 </a>

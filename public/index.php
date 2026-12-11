@@ -183,6 +183,12 @@ $router->addRoute('dashboard/pages/(\d+)/edit', 'AdminPageController', 'edit');
 $router->addRoute('dashboard/pages/(\d+)/update', 'AdminPageController', 'update');
 $router->addRoute('dashboard/pages/(\d+)/delete', 'AdminPageController', 'delete');
 
+// Media library module (admin, root)
+$router->addRoute('dashboard/media', 'AdminMediaController', 'index');
+$router->addRoute('dashboard/media/upload', 'AdminMediaController', 'upload');
+$router->addRoute('dashboard/media/list', 'AdminMediaController', 'listJson');
+$router->addRoute('dashboard/media/(\d+)/delete', 'AdminMediaController', 'delete');
+
 // Settings module (admin, root)
 $router->addRoute('dashboard/settings', 'AdminSettingController', 'index');
 $router->addRoute('dashboard/settings/update', 'AdminSettingController', 'update');
