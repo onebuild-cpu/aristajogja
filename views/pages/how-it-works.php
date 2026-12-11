@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $base = '';
 if (isset($GLOBALS['base'])) {
     $base = $GLOBALS['base'];

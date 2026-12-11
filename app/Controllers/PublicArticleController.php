@@ -172,7 +172,7 @@ class PublicArticleController extends Controller
                 'publisher' => ['@type' => 'Organization', 'name' => 'AristaJogja', 'logo' => ['@type' => 'ImageObject', 'url' => $basePath . '/assets/img/logo.png']],
                 'datePublished' => $article['created_at'],
                 'dateModified' => $article['updated_at'],
-                'excerpt' => htmlspecialchars((string) $article['excerpt']),
+                'description' => htmlspecialchars((string) $article['excerpt']),
                 'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $canonicalUrl],
             ];
         }
