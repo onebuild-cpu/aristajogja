@@ -191,9 +191,10 @@ $actionUrl = $isEdit ? ($base . '/dashboard/pages/' . (int) $page['id'] . '/upda
     var htmlTags = /^(section|div|header|footer|main|article|aside|nav|h[1-6]|p|span|a|ul|ol|li|dl|dt|dd|table|thead|tbody|tfoot|tr|th|td|caption|colgroup|col|button|form|fieldset|legend|input|label|select|optgroup|option|textarea|output|progress|meter|img|figure|figcaption|picture|video|audio|source|track|iframe|canvas|svg|blockquote|pre|code|cite|q|abbr|address|details|summary|dialog|time|mark|kbd|samp|var|dfn|data|sub|sup|b|i|u|s|style|script|strong|em|small|br|hr|wbr)$/i;
 
     function emmetExpand(token) {
-        var m = token.match(/^([a-zA-Z][a-zA-Z0-9]*)(#[a-zA-Z0-9_-]+)?((?:\.[a-zA-Z0-9_-]+)*)$/);
-        if (!m || !htmlTags.test(m[1])) return null;
-        var tag = m[1].toLowerCase();
+        var m = token.match(/^([a-zA-Z][a-zA-Z0-9]*)?(#[a-zA-Z0-9_-]+)?((?:\.[a-zA-Z0-9_-]+)*)$/);
+        if (!m || (!m[1] && !m[2] && !m[3])) return null;
+        var tag = m[1] ? m[1].toLowerCase() : 'div';
+        if (!htmlTags.test(tag)) return null;
         var attrs = '';
         if (m[2]) attrs += ' id="' + m[2].slice(1) + '"';
         if (m[3]) attrs += ' class="' + m[3].slice(1).split('.').join(' ') + '"';
@@ -221,7 +222,7 @@ $actionUrl = $isEdit ? ($base . '/dashboard/pages/' . (int) $page['id'] . '/upda
             var before = val.substring(0, start);
             var lineStart = before.lastIndexOf('\n') + 1;
             var lineBefore = before.substring(lineStart);
-            var wordMatch = lineBefore.match(/(^|\s|>)([a-zA-Z][a-zA-Z0-9.#_-]*)$/);
+            var wordMatch = lineBefore.match(/(^|\s|>)((?:[a-zA-Z][a-zA-Z0-9]*)?(?:#[a-zA-Z0-9_-]+|\.[a-zA-Z0-9_-]+)+|[a-zA-Z][a-zA-Z0-9]*)$/);
             var indent = (lineBefore.match(/^\s*/) || [''])[0];
 
             if (wordMatch) {
