@@ -65,19 +65,6 @@ if (isset($_POST['email'])) {
                                 <button type="submit" class="btn btn-primary">Buat Akun</button>
                             </div>
                         </form>
-                        <form method="GET" action="<?= $base ?>/auth/google/redirect" class="mt-3 text-center">
-                            <div class="d-grid gap-2">
-                                <button type="submit" class="btn btn-danger">
-                                    <i class="bi bi-google me-2"></i>Masuk dengan Google
-                                </button>
-                                <button type="submit" formaction="<?= $base ?>/auth/facebook/redirect" class="btn btn-primary">
-                                    <i class="bi bi-facebook me-2"></i>Masuk dengan Facebook
-                                </button>
-                            </div>
-                            <p class="text-muted small text-center mt-3 mb-0">
-                                Dengan bergabung atau masuk, Anda menyetujui <a href="<?= $base ?>/privacy">Kebijakan Privasi</a> AristaJogja.
-                            </p>
-                        </form>
                         <p class="text-center mt-3">
                             Sudah punya akun? <a href="<?= $base ?>/login">Masuk</a>
                         </p>
