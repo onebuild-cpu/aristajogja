@@ -185,6 +185,65 @@ $actionUrl = $isEdit ? ($base . '/dashboard/pages/' . (int) $page['id'] . '/upda
     var feedback = document.getElementById('modalMediaFeedback');
     var bsModal = null;
 
+    // Emmet-lite tag expansion (e.g. section + Tab, div.hero + Tab) & auto-indent
+    var voidTags = {img:1, br:1, hr:1, input:1, meta:1, link:1, source:1};
+    var htmlTags = /^(section|div|header|footer|main|article|aside|nav|h[1-6]|p|span|a|ul|ol|li|table|thead|tbody|tr|th|td|button|form|input|label|select|option|textarea|img|figure|figcaption|picture|video|iframe|style|script|strong|em|small|br|hr)$/i;
+
+    function emmetExpand(token) {
+        var m = token.match(/^([a-zA-Z][a-zA-Z0-9]*)(#[a-zA-Z0-9_-]+)?((?:\.[a-zA-Z0-9_-]+)*)$/);
+        if (!m || !htmlTags.test(m[1])) return null;
+        var tag = m[1].toLowerCase();
+        var attrs = '';
+        if (m[2]) attrs += ' id="' + m[2].slice(1) + '"';
+        if (m[3]) attrs += ' class="' + m[3].slice(1).split('.').join(' ') + '"';
+        if (tag === 'img') return { text: '<img src="" alt=""' + attrs + ' class="img-fluid" loading="lazy">', offset: 10 };
+        if (tag === 'a') return { text: '<a href=""' + attrs + '></a>', offset: 9 };
+        if (voidTags[tag]) return { text: '<' + tag + attrs + '>', offset: tag.length + attrs.length + 2 };
+        var open = '<' + tag + attrs + '>\n    ';
+        var close = '\n</' + tag + '>';
+        return { text: open + close, offset: open.length };
+    }
+
+    textarea.addEventListener('keydown', function(e) {
+        var start = textarea.selectionStart;
+        var end = textarea.selectionEnd;
+        var val = textarea.value;
+
+        if (e.key === 'Tab' && start === end) {
+            e.preventDefault();
+            var before = val.substring(0, start);
+            var lineStart = before.lastIndexOf('\n') + 1;
+            var lineBefore = before.substring(lineStart);
+            var wordMatch = lineBefore.match(/(^|\s)([a-zA-Z][a-zA-Z0-9.#_-]*)$/);
+            var indent = (lineBefore.match(/^\s*/) || [''])[0];
+
+            if (wordMatch) {
+                var token = wordMatch[2];
+                var expanded = emmetExpand(token);
+                if (expanded) {
+                    var replaceFrom = start - token.length;
+                    var indentedText = expanded.text.replace(/\n/g, '\n' + indent);
+                    textarea.value = val.substring(0, replaceFrom) + indentedText + val.substring(end);
+                    var cursor = replaceFrom + expanded.offset;
+                    textarea.selectionStart = textarea.selectionEnd = cursor;
+                    return;
+                }
+            }
+            textarea.value = before + '    ' + val.substring(end);
+            textarea.selectionStart = textarea.selectionEnd = start + 4;
+        } else if (e.key === 'Enter' && start === end) {
+            var prevChar = val.charAt(start - 1);
+            var nextChar = val.charAt(start);
+            if (prevChar === '>' && nextChar === '<') {
+                e.preventDefault();
+                var lineStartEnter = val.lastIndexOf('\n', start - 1) + 1;
+                var curIndent = (val.substring(lineStartEnter, start).match(/^\s*/) || [''])[0];
+                var insert = '\n' + curIndent + '    \n' + curIndent;
+                textarea.value = val.substring(0, start) + insert + val.substring(end);
+                textarea.selectionStart = textarea.selectionEnd = start + curIndent.length + 5;
+            }
+        }
+    });
     function insertAtCursor(snippet) {
         var start = textarea.selectionStart || 0;
         var end = textarea.selectionEnd || 0;
