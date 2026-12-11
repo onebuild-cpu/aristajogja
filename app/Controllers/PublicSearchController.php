@@ -6,32 +6,29 @@ use App\Core\Controller;
 use App\Core\AiSearchService;
 use App\Core\Seo;
 use App\Core\Validator;
-use App\Models\ProductModel;
 use App\Models\SearchCacheModel;
 use App\Models\SearchLandingPageModel;
 use App\Models\SeoMetaModel;
 
 /**
- * Serves the public product search page.
+ * Serves the public AI-assisted search page.
  *
  * Existing /search is handled by index(); /search/{slug} serves promoted
  * landing pages and returns 404 for unknown or unpublished slugs.
  */
 class PublicSearchController extends Controller
 {
-    private ProductModel $productModel;
     private SearchCacheModel $searchCacheModel;
     private SearchLandingPageModel $searchLandingPageModel;
     private SeoMetaModel $seoMetaModel;
     private ?AiSearchService $aiSearchService;
 
     /**
-     * Inject the database connection and build the product and cache models.
+     * Inject the database connection and build the search cache models.
      */
     public function __construct(PDO $pdo)
     {
         parent::__construct($pdo);
-        $this->productModel = new ProductModel($pdo);
         $this->searchCacheModel = new SearchCacheModel($pdo);
         $this->searchLandingPageModel = new SearchLandingPageModel($pdo);
         $this->seoMetaModel = new SeoMetaModel($pdo);
@@ -229,7 +226,7 @@ class PublicSearchController extends Controller
     }
 
     /**
-     * Build the product search state from a cached AI response.
+     * Build the search state from a cached AI response.
      */
     private function buildSearchState(array $cache, int $page): array
     {
@@ -241,78 +238,12 @@ class PublicSearchController extends Controller
             }
         }
 
-        if (isset($aiParams['category_slug'])) {
-            $categoryMap = [
-                'processor' => 'cpu',
-                'graphics-card' => 'gpu',
-                'memory' => 'ram',
-                'power-supply' => 'psu',
-                'storage' => 'ssd',
-                'casing' => 'case',
-                'keyboard' => 'peripherals',
-                'mouse' => 'peripherals',
-                'monitor' => 'monitor',
-                'motherboard' => 'motherboard',
-            ];
-
-            $categorySlug = (string) $aiParams['category_slug'];
-            $mappedSlug = $categorySlug;
-            if (isset($categoryMap[$categorySlug])) {
-                $mappedSlug = $categoryMap[$categorySlug];
-            }
-
-            if ($mappedSlug === '') {
-                unset($aiParams['category_slug']);
-            } else {
-                $aiParams['category_slug'] = $mappedSlug;
-            }
-        }
-
-        $perPage = 20;
-        $searchParams = $aiParams;
-        $total = $this->productModel->countWithAiParams($searchParams);
-
-        if ($total === 0) {
-            $hasKeywords = false;
-            if (isset($searchParams['keywords']) && is_array($searchParams['keywords'])) {
-                if (count($searchParams['keywords']) > 0) {
-                    $hasKeywords = true;
-                }
-            }
-
-            $hasCategory = false;
-            if (isset($searchParams['category_slug']) && (string) $searchParams['category_slug'] !== '') {
-                $hasCategory = true;
-            }
-
-            if ($hasKeywords && $hasCategory) {
-                $categoryOnlyParams = $searchParams;
-                unset($categoryOnlyParams['keywords']);
-                $categoryOnlyTotal = $this->productModel->countWithAiParams($categoryOnlyParams);
-                if ($categoryOnlyTotal > 0) {
-                    $searchParams = $categoryOnlyParams;
-                    $total = $categoryOnlyTotal;
-                }
-            }
-        }
-
-        $totalPages = (int) ceil($total / $perPage);
-        if ($totalPages < 1) {
-            $totalPages = 1;
-        }
-        if ($page > $totalPages && $page > 1) {
-            $page = $totalPages;
-        }
-
-        $offset = ($page - 1) * $perPage;
-        $products = $this->productModel->searchWithAiParams($searchParams, $perPage, $offset);
-
         $cacheId = 0;
         if (isset($cache['id'])) {
             $cacheId = (int) $cache['id'];
         }
         if ($cacheId > 0) {
-            $this->searchCacheModel->updateResultCount($cacheId, $total);
+            $this->searchCacheModel->updateResultCount($cacheId, 0);
         }
 
         $sort = 'popular';
@@ -322,10 +253,10 @@ class PublicSearchController extends Controller
 
         return [
             'aiParams' => $aiParams,
-            'products' => $products,
-            'total' => $total,
-            'page' => $page,
-            'totalPages' => $totalPages,
+            'products' => [],
+            'total' => 0,
+            'page' => 1,
+            'totalPages' => 1,
             'sort' => $sort,
         ];
     }
@@ -459,14 +390,6 @@ class PublicSearchController extends Controller
     }
 
     /**
-     * Run a plain LIKE search without touching the cache.
-     */
-    private function fallbackSearch(string $query): array
-    {
-        return $this->productModel->search($query, 20, 0, 'newest');
-    }
-
-    /**
      * Render the shared 404 page for missing or unpublished search landing pages.
      */
     private function showNotFound(): void
@@ -479,25 +402,13 @@ class PublicSearchController extends Controller
     }
 
     /**
-     * Render plain LIKE search results when AI parsing is unavailable.
+     * Render the search page when AI parsing is unavailable.
      */
     private function renderFallback(string $query): void
     {
-        $perPage = 20;
-        $total = $this->productModel->countSearch($query);
-        $totalPages = (int) ceil($total / $perPage);
-        if ($totalPages < 1) {
-            $totalPages = 1;
-        }
+        $this->logSearchQuery($query, 0);
 
-        $products = [];
-        if ($query !== '') {
-            $products = $this->fallbackSearch($query);
-        }
-
-        $this->logSearchQuery($query, $total);
-
-        $this->renderSearchPage($query, $products, $total, 1, $totalPages, 'newest', '/search', ['q' => $query], '');
+        $this->renderSearchPage($query, [], 0, 1, 1, 'newest', '/search', ['q' => $query], '');
     }
 
     /**
@@ -600,8 +511,7 @@ class PublicSearchController extends Controller
             $queryText = (string) $landing['query_text'];
         }
 
-        $page = $this->requestedPage();
-        $state = $this->buildSearchState($cache, $page);
+        $state = $this->buildSearchState($cache, $this->requestedPage());
 
         $landingId = 0;
         if (isset($landing['id'])) {
@@ -620,7 +530,7 @@ class PublicSearchController extends Controller
             $pageTitle = (string) $landing['title'];
         }
         if ($pageTitle === '') {
-            $pageTitle = 'Harga ' . ucwords($queryText) . ' Terbaru & Termurah - Gudang PC';
+            $pageTitle = 'Pencarian ' . ucwords($queryText) . ' - AristaJogja';
         }
 
         $metaDescription = '';
@@ -630,52 +540,12 @@ class PublicSearchController extends Controller
             $metaDescription = (string) $landing['meta_description'];
         }
         if ($metaDescription === '') {
-            $metaDescription = 'Bandingkan harga ' . $queryText . ' terbaru dan termurah dari berbagai marketplace di GudangPC.';
+            $metaDescription = 'Temukan informasi seputar ' . $queryText . ' di AristaJogja.';
         }
 
-        $heading = 'Harga ' . ucwords($queryText) . ' Terbaru & Termurah';
+        $heading = 'Pencarian ' . ucwords($queryText);
 
         $canonicalUrl = Seo::absoluteUrl('/search/' . $slug);
-        if ($state['page'] > 1) {
-            $canonicalUrl = Seo::absoluteUrl('/search/' . $slug . '?page=' . $state['page']);
-        }
-        if (isset($seo['canonical_url']) && $seo['canonical_url'] !== '') {
-            if (strpos((string) $seo['canonical_url'], 'http') === 0) {
-                $canonicalUrl = (string) $seo['canonical_url'];
-            }
-        }
-
-        $items = [];
-        $position = 1;
-        foreach ($state['products'] as $product) {
-            $item = [
-                '@type' => 'ListItem',
-                'position' => $position,
-            ];
-
-            $productName = '';
-            if (isset($product['name'])) {
-                $productName = (string) $product['name'];
-            }
-            if ($productName !== '') {
-                $item['name'] = $productName;
-            }
-
-            $categorySlug = '';
-            if (isset($product['category_slug'])) {
-                $categorySlug = (string) $product['category_slug'];
-            }
-            $productSlug = '';
-            if (isset($product['slug'])) {
-                $productSlug = (string) $product['slug'];
-            }
-            if ($categorySlug !== '' && $productSlug !== '') {
-                $item['url'] = Seo::absoluteUrl('/' . $categorySlug . '/' . $productSlug);
-            }
-
-            $items[] = $item;
-            $position++;
-        }
 
         $collectionData = [
             '@context' => 'https://schema.org',
@@ -683,11 +553,6 @@ class PublicSearchController extends Controller
             'name' => $heading,
             'description' => $metaDescription,
             'url' => $canonicalUrl,
-            'mainEntity' => [
-                '@type' => 'ItemList',
-                'numberOfItems' => $state['total'],
-                'itemListElement' => $items,
-            ],
         ];
 
         $jsonLd = [];
@@ -735,12 +600,12 @@ class PublicSearchController extends Controller
     ): void {
         $pageTitle = 'Cari';
         if ($query !== '') {
-            $pageTitle = 'Hasil pencarian: ' . $query . ' | GudangPC';
+            $pageTitle = 'Hasil pencarian: ' . $query . ' | AristaJogja';
         }
 
         $this->view('public/search/index', [
             'pageTitle' => $pageTitle,
-            'metaDescription' => 'Cari produk',
+            'metaDescription' => 'Cari informasi',
             'query' => $query,
             'products' => $products,
             'results' => $products,

@@ -9,12 +9,18 @@ if (isset($GLOBALS['csp_nonce'])) {
 }
 // Set a default page title only if the controller did not provide one
 if (!isset($pageTitle)) {
-    $pageTitle = 'GudangPC';
+    $pageTitle = 'AristaJogja';
 }
 
 // Set a default meta description only if the controller did not provide one
 if (!isset($metaDescription)) {
-     $metaDescription = 'GudangPC price comparison';
+     $metaDescription = 'AristaJogja dashboard';
+}
+if (!isset($articleCount)) {
+    $articleCount = 0;
+}
+if (!isset($memberCount)) {
+    $memberCount = 0;
 }
 ?>
 <?php require_once __DIR__ . '/../layouts/header.php'; ?>
@@ -33,27 +39,28 @@ if (!isset($metaDescription)) {
             </div>
 
             <div class="row g-4">
-                <div class="col-12 col-md-3">
+                <div class="col-12 col-md-4">
                     <div class="card stat-card bg-primary text-white">
                         <div class="card-body">
-                            <h5 class="card-title"><?= $productCount ?></h5>
-                            <p class="card-text">Products</p>
+                            <h5 class="card-title"><?= (int) $articleCount ?></h5>
+                            <p class="card-text">Articles</p>
                         </div>
                     </div>
                 </div>
-                <div class="col-12 col-md-3">
-                    <div class="card stat-card bg-success text-white">
-                        <div class="card-body">
-                            <h5 class="card-title"><?= $offerCount ?></h5>
-                            <p class="card-text">Active Offers</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12 col-md-3">
+                <div class="col-12 col-md-4">
                     <div class="card stat-card bg-info text-white">
                         <div class="card-body">
-                            <h5 class="card-title"><?= $memberCount ?></h5>
+                            <h5 class="card-title"><?= (int) $memberCount ?></h5>
                             <p class="card-text">Active Members</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card stat-card bg-dark text-white">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-search"></i></h5>
+                            <p class="card-text mb-0">Search Analytics</p>
+                            <a class="text-white small" href="<?= $base ?>/dashboard/search-analytics">Open &rarr;</a>
                         </div>
                     </div>
                 </div>

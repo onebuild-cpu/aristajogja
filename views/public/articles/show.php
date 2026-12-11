@@ -44,7 +44,7 @@ $articleContentHtml = \App\Core\RichText::cleanArticle((string) $article['conten
                 <header>
                     <h1 class="fw-bold mb-3"><?= htmlspecialchars($article['title']) ?></h1>
                     <p class="text-muted small">
-                        <?= date('d M Y', strtotime((string) $article['created_at'])) ?> • Gudang PC
+                        <?= date('d M Y', strtotime((string) $article['created_at'])) ?> • AristaJogja
                     </p>
                 </header>
 

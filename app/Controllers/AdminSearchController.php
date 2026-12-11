@@ -8,7 +8,6 @@ use App\Core\Seo;
 use App\Core\Validator;
 use App\Core\RateLimiter;
 use App\Core\RateLimitException;
-use App\Models\ProductModel;
 use App\Models\SearchCacheModel;
 use App\Models\SearchLandingPageModel;
 use App\Models\SeoMetaModel;
@@ -23,7 +22,6 @@ class AdminSearchController extends Controller
 
     private SearchCacheModel $searchCacheModel;
     private SearchLandingPageModel $searchLandingPageModel;
-    private ProductModel $productModel;
     private SeoMetaModel $seoMetaModel;
 
     /**
@@ -34,7 +32,6 @@ class AdminSearchController extends Controller
         parent::__construct($pdo);
         $this->searchCacheModel = new SearchCacheModel($pdo);
         $this->searchLandingPageModel = new SearchLandingPageModel($pdo);
-        $this->productModel = new ProductModel($pdo);
         $this->seoMetaModel = new SeoMetaModel($pdo);
     }
 
@@ -76,8 +73,7 @@ class AdminSearchController extends Controller
                 $queryText = (string) $queryRow['query_text'];
             }
 
-            $aiParams = $this->decodeAiParams($queryRow);
-            $matchingProducts = $this->countMatchingProducts($aiParams);
+            $matchingProducts = 0;
 
             $landingId = 0;
             $landingSlug = '';
@@ -622,76 +618,7 @@ class AdminSearchController extends Controller
             }
         }
 
-        return $this->normaliseAiParams($params);
-    }
-
-    /**
-     * Map AI category names to the slugs used by the catalog.
-     */
-    private function normaliseAiParams(array $params): array
-    {
-        if (!isset($params['category_slug'])) {
-            return $params;
-        }
-
-        $categoryMap = [
-            'processor' => 'cpu',
-            'graphics-card' => 'gpu',
-            'memory' => 'ram',
-            'power-supply' => 'psu',
-            'storage' => 'ssd',
-            'casing' => 'case',
-            'keyboard' => 'peripherals',
-            'mouse' => 'peripherals',
-            'monitor' => 'monitor',
-            'motherboard' => 'motherboard',
-        ];
-
-        $categorySlug = (string) $params['category_slug'];
-        $mappedSlug = $categorySlug;
-        if (isset($categoryMap[$categorySlug])) {
-            $mappedSlug = $categoryMap[$categorySlug];
-        }
-
-        if ($mappedSlug === '') {
-            unset($params['category_slug']);
-        } else {
-            $params['category_slug'] = $mappedSlug;
-        }
-
         return $params;
-    }
-
-    /**
-     * Count the products currently matching the cached AI parameters.
-     */
-    private function countMatchingProducts(array $params): int
-    {
-        $total = $this->productModel->countWithAiParams($params);
-        if ($total === 0) {
-            $hasKeywords = false;
-            if (isset($params['keywords']) && is_array($params['keywords'])) {
-                if (count($params['keywords']) > 0) {
-                    $hasKeywords = true;
-                }
-            }
-
-            $hasCategory = false;
-            if (isset($params['category_slug']) && (string) $params['category_slug'] !== '') {
-                $hasCategory = true;
-            }
-
-            if ($hasKeywords && $hasCategory) {
-                $categoryOnlyParams = $params;
-                unset($categoryOnlyParams['keywords']);
-                $categoryOnlyTotal = $this->productModel->countWithAiParams($categoryOnlyParams);
-                if ($categoryOnlyTotal > 0) {
-                    $total = $categoryOnlyTotal;
-                }
-            }
-        }
-
-        return $total;
     }
 
     /**
@@ -700,9 +627,9 @@ class AdminSearchController extends Controller
     private function buildLandingDefaults(string $queryText): array
     {
         $displayQuery = ucwords($queryText);
-        $title = Validator::sanitize('Harga ' . $displayQuery . ' Terbaru & Termurah - Gudang PC', 255);
+        $title = Validator::sanitize($displayQuery . ' - Informasi & Artikel AristaJogja', 255);
         $description = Validator::sanitize(
-            'Bandingkan harga ' . $queryText . ' terbaru dan termurah dari berbagai marketplace di GudangPC.',
+            'Temukan informasi dan artikel seputar ' . $queryText . ' di AristaJogja.',
             255
         );
 

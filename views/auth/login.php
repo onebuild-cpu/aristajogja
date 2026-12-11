@@ -9,12 +9,12 @@ if (isset($GLOBALS['csp_nonce'])) {
 }
 // Set a default page title only if the controller did not provide one
 if (!isset($pageTitle)) {
-    $pageTitle = 'GudangPC';
+    $pageTitle = 'AristaJogja';
 }
 
 // Set a default meta description only if the controller did not provide one
 if (!isset($metaDescription)) {
-     $metaDescription = 'Perbandingan harga GudangPC';
+     $metaDescription = 'Masuk ke AristaJogja';
 }
 
 $phoneValue = '';
@@ -68,7 +68,7 @@ if (isset($_POST['phone'])) {
                                 </button>
                             </div>
                             <p class="text-muted small text-center mt-3 mb-0">
-                                Dengan bergabung atau masuk, Anda menyetujui <a href="<?= $base ?>/privacy">Kebijakan Privasi</a> GudangPC, termasuk penggunaan data terenkripsi untuk menampilkan promo yang relevan di Google dan Meta (dapat dinonaktifkan kapan saja di halaman Profil).
+                                Dengan bergabung atau masuk, Anda menyetujui <a href="<?= $base ?>/privacy">Kebijakan Privasi</a> AristaJogja.
                             </p>
                         </form>
                         <p class="text-center mt-3">

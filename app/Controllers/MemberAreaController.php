@@ -6,7 +6,6 @@ use App\Core\Controller;
 use App\Core\CsrfProtection;
 use App\Core\Validator;
 use App\Models\MemberModel;
-use App\Models\WishlistModel;
 use Exception;
 
 /**
@@ -15,7 +14,6 @@ use Exception;
 class MemberAreaController extends Controller
 {
     private MemberModel $memberModel;
-    private WishlistModel $wishlistModel;
 
     /**
      * Require a logged-in visitor and build the member model.
@@ -24,7 +22,6 @@ class MemberAreaController extends Controller
     {
         parent::__construct($pdo);
         $this->memberModel = new MemberModel($pdo);
-        $this->wishlistModel = new WishlistModel($pdo);
 
         $loggedIn = false;
         if (isset($_SESSION['user_id']) && $_SESSION['user_id'] != 0) {
@@ -52,11 +49,6 @@ class MemberAreaController extends Controller
             return;
         }
 
-        $wishlist = [];
-        if (isset($_SESSION['user_id']) && $_SESSION['user_id'] != 0) {
-            $wishlist = $this->wishlistModel->findAllByMember($userId);
-        }
-
         $memberUsername = null;
         if (isset($member['username'])) {
             $memberUsername = $member['username'];
@@ -78,7 +70,6 @@ class MemberAreaController extends Controller
             'metaDescription' => 'Area anggota Anda',
             'member' => $member,
             'displayName' => $displayName,
-            'wishlist' => $wishlist,
         ]);
     }
 

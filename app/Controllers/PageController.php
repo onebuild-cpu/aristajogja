@@ -15,16 +15,16 @@ class PageController extends Controller
     public function about(): void
     {
         $seo = [
-            'schema_markup' => '{"@context":"https://schema.org","@type":"AboutPage","name":"Gudang PC","url":"https://gudangpc.com","description":"Platform direktori dan pembanding harga komponen PC, laptop, periferal, dan gadget di Indonesia. membantu perakit PC, pekerja kreatif, gamer, maupun pembeli harian menemukan penawaran terbaik secara cepat tanpa harus membuka puluhan tab marketplace satu per satu","author":"Gudang PC"}',
+            'schema_markup' => '{"@context":"https://schema.org","@type":"AboutPage","name":"AristaJogja","url":"https://aristajogja.com","description":"Situs informasi, artikel, dan layanan digital dari AristaJogja untuk pembaca di Indonesia.","author":"AristaJogja"}',
             '@type' => 'Organization',
-            'url' => 'https://gudangpc.com',
-            'name' => 'Gudang PC',
-            'description' => 'Platform direktori dan pembanding harga komponen PC, laptop, periferal, dan gadget di Indonesia',
-            'logo' => 'https://gudangpc.com/assets/img/logo.png'
+            'url' => 'https://aristajogja.com',
+            'name' => 'AristaJogja',
+            'description' => 'Situs informasi, artikel, dan layanan digital dari AristaJogja',
+            'logo' => 'https://aristajogja.com/assets/img/logo.png'
         ];
         $this->view('pages/about', array_merge([
             'pageTitle' => 'Tentang Kami',
-            'metaDescription' => 'Tentang GudangPC.',
+            'metaDescription' => 'Tentang AristaJogja.',
         ], $seo));
     }
 
@@ -33,13 +33,13 @@ class PageController extends Controller
      */
     public function howItWorks(): void
     {
-$schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara Kerja Gudang PC","description":"Cara mudah dan transparan membeli komponen PC, laptop, dan gadget melalui Gudang PC","totalSteps":4,"step":[{"@type":"HowToStep","name":"Cari & Cocokkan Spesifikasi","text":"Temukan produk berdasarkan kategori, merek, dan kode model"},{"@type":"HowToStep","name":"Bandingkan Harga Lintas Marketplace","text":"Cek selisih harga antar toko di Tokopedia, Shopee, TikTok Shop, dan Lazada"},{"@type":"HowToStep","name":"Cek Stok & Reputasi Toko","text":"Pilih penawaran dari Official Store atau mitra toko komputer terverifikasi"},{"@type":"HowToStep","name":"Checkout Aman di Marketplace","text":"Klik menuju toko tujuan dan bayar dengan promo/voucher marketplace pilihan Anda"}],"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Apakah Gudang PC menjual barang secara langsung?","acceptedAnswer":{"@type":"Answer","text":"Tidak. Gudang PC berfungsi sebagai mesin pencari dan direktori perbandingan harga. Semua transaksi dilakukan langsung di akun toko resmi pada marketplace terkait."}},{"@type":"Question","name":"Apakah harga yang tertera selalu sama dengan saat checkout?","acceptedAnswer":{"@type":"Answer","text":"Kami memperbarui indeks harga secara berkala. Namun, harga di marketplace dapat berubah sewaktu-waktu mengikuti promo flash sale atau penyesuaian stok. Pastikan Anda mengecek kembali harga akhir pada halaman checkout marketplace."}},{"@type":"Question","name":"Bagaimana cara memastikan produk yang saya beli bergaransi resmi Indonesia?","acceptedAnswer":{"@type":"Answer":"Gudang PC mengelompokkan penawaran dari Official Store dan penjual komputer tepercaya. Selalu pastikan membaca keterangan garansi resmi distributor Indonesia pada deskripsi produk di toko tujuan sebelum membayar."}}]';
+$schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara Kerja AristaJogja","description":"Cara menemukan dan memanfaatkan informasi di AristaJogja","totalSteps":3,"step":[{"@type":"HowToStep","name":"Telusuri Artikel","text":"Jelajahi daftar artikel yang tersedia di halaman Artikel."},{"@type":"HowToStep","name":"Gunakan Pencarian","text":"Masukkan kata kunci pada kolom pencarian untuk menemukan topik yang Anda butuhkan."},{"@type":"HowToStep","name":"Baca & Manfaatkan","text":"Baca artikel yang relevan dan gunakan informasinya sesuai kebutuhan Anda."}],"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Apakah AristaJogja menjual barang secara langsung?","acceptedAnswer":{"@type":"Answer","text":"Tidak. AristaJogja adalah situs informasi dan artikel, bukan toko online."}},{"@type":"Question","name":"Apakah konten AristaJogja selalu diperbarui?","acceptedAnswer":{"@type":"Answer","text":"Kami berupaya menjaga konten tetap relevan dan memperbaruinya secara berkala sesuai kebutuhan."}},{"@type":"Question","name":"Bagaimana cara menghubungi AristaJogja?","acceptedAnswer":{"@type":"Answer","text":"Silakan kunjungi halaman Hubungi Kami untuk informasi kontak."}}]}';
         $seo = [
             'schema_markup' => $schemaMarkup
         ];
         $this->view('pages/how-it-works', array_merge([
             'pageTitle' => 'Cara Kerja',
-            'metaDescription' => 'Cara kerja GudangPC.',
+            'metaDescription' => 'Cara kerja AristaJogja.',
         ], $seo));
     }
 
@@ -50,7 +50,7 @@ $schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara K
     {
         $this->view('pages/contact', [
             'pageTitle' => 'Hubungi Kami',
-            'metaDescription' => 'Hubungi GudangPC.',
+            'metaDescription' => 'Hubungi AristaJogja.',
         ]);
     }
 
@@ -61,7 +61,7 @@ $schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara K
     {
         $this->view('pages/privacy', [
             'pageTitle' => 'Kebijakan Privasi',
-            'metaDescription' => 'Kebijakan privasi GudangPC.',
+            'metaDescription' => 'Kebijakan privasi AristaJogja.',
         ]);
     }
 
@@ -72,7 +72,7 @@ $schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara K
     {
         $this->view('pages/terms', [
             'pageTitle' => 'Syarat & Ketentuan',
-            'metaDescription' => 'Syarat dan ketentuan GudangPC.',
+            'metaDescription' => 'Syarat dan ketentuan AristaJogja.',
         ]);
     }
 
@@ -83,7 +83,7 @@ $schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara K
     {
         $this->view('pages/disclosure', [
             'pageTitle' => 'Pengungkapan Afiliasi',
-            'metaDescription' => 'Pengungkapan afiliasi GudangPC.',
+            'metaDescription' => 'Pengungkapan afiliasi AristaJogja.',
         ]);
     }
 }

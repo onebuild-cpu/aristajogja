@@ -4,9 +4,6 @@ namespace App\Controllers;
 use PDO;
 use App\Core\Controller;
 use App\Core\Dotenv;
-use App\Models\ProductModel;
-use App\Models\CategoryModel;
-use App\Models\BrandModel;
 use App\Models\ArticleModel;
 use App\Models\SearchLandingPageModel;
 
@@ -15,27 +12,21 @@ use App\Models\SearchLandingPageModel;
  */
 class SitemapController extends Controller
 {
-    private ProductModel $productModel;
-    private CategoryModel $categoryModel;
-    private BrandModel $brandModel;
     private ArticleModel $articleModel;
     private SearchLandingPageModel $searchLandingPageModel;
 
     /**
-     * Inject the database connection and build the catalog models.
+     * Inject the database connection and build the content models.
      */
     public function __construct(PDO $pdo)
     {
         parent::__construct($pdo);
-        $this->productModel = new ProductModel($pdo);
-        $this->categoryModel = new CategoryModel($pdo);
-        $this->brandModel = new BrandModel($pdo);
         $this->articleModel = new ArticleModel($pdo);
         $this->searchLandingPageModel = new SearchLandingPageModel($pdo);
     }
 
     /**
-     * Print the core catalog sitemap.
+     * Print the core site sitemap with static pages.
      */
     public function index(): void
     {
@@ -47,48 +38,13 @@ class SitemapController extends Controller
 
         $urls = [];
         $urls[] = ['loc' => $base . '/', 'lastmod' => ''];
-        $urls[] = ['loc' => $base . '/categories', 'lastmod' => ''];
-        $urls[] = ['loc' => $base . '/brands', 'lastmod' => ''];
-
-        foreach ($this->categoryModel->findAllPublished() as $category) {
-            $slug = '';
-            if (isset($category['slug'])) {
-                $slug = (string) $category['slug'];
-            }
-            $lastmod = '';
-            if (isset($category['updated_at']) && $category['updated_at'] !== null) {
-                $lastmod = $this->formatLastmod((string) $category['updated_at']);
-            }
-            $urls[] = ['loc' => $base . '/' . $slug, 'lastmod' => $lastmod];
-        }
-
-        foreach ($this->brandModel->findAllPublished() as $brand) {
-            $slug = '';
-            if (isset($brand['slug'])) {
-                $slug = (string) $brand['slug'];
-            }
-            $lastmod = '';
-            if (isset($brand['updated_at']) && $brand['updated_at'] !== null) {
-                $lastmod = $this->formatLastmod((string) $brand['updated_at']);
-            }
-            $urls[] = ['loc' => $base . '/brand/' . $slug, 'lastmod' => $lastmod];
-        }
-
-        foreach ($this->productModel->findAllPublishedWithActiveOffers() as $product) {
-            $categorySlug = '';
-            if (isset($product['category_slug'])) {
-                $categorySlug = (string) $product['category_slug'];
-            }
-            $productSlug = '';
-            if (isset($product['slug'])) {
-                $productSlug = (string) $product['slug'];
-            }
-            $lastmod = '';
-            if (isset($product['updated_at']) && $product['updated_at'] !== null) {
-                $lastmod = $this->formatLastmod((string) $product['updated_at']);
-            }
-            $urls[] = ['loc' => $base . '/' . $categorySlug . '/' . $productSlug, 'lastmod' => $lastmod];
-        }
+        $urls[] = ['loc' => $base . '/artikel', 'lastmod' => ''];
+        $urls[] = ['loc' => $base . '/about', 'lastmod' => ''];
+        $urls[] = ['loc' => $base . '/how-it-works', 'lastmod' => ''];
+        $urls[] = ['loc' => $base . '/contact', 'lastmod' => ''];
+        $urls[] = ['loc' => $base . '/privacy', 'lastmod' => ''];
+        $urls[] = ['loc' => $base . '/terms', 'lastmod' => ''];
+        $urls[] = ['loc' => $base . '/disclosure', 'lastmod' => ''];
 
         $this->renderSitemap($urls);
     }

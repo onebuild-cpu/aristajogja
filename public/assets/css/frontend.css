@@ -8,59 +8,23 @@ html {
     -webkit-text-size-adjust: 100%;
 }
 
+:root {
+    --arista-navy: #16325B;
+    --arista-navy-dark: #0F2444;
+    --arista-dark: #0B111A;
+    --arista-slate: #0F172A;
+    --arista-silver: #C0C7D1;
+    --arista-slate-light: #94A3B8;
+}
+
 body {
     /*background-color: #f4f6f9;*/
     background-color: #ffffff;
     color: #212529;
-    font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
     font-size: 1rem;
     font-weight: 400;
     line-height: 1.5;
-}
-
-@font-face {
-    font-family: 'Figtree';
-    src: url('../fonts/Figtree-Regular.woff2') format('woff2'),
-         url('../fonts/Figtree-Regular.ttf') format('truetype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Figtree';
-    src: url('../fonts/Figtree-Bold.woff2') format('woff2'),
-         url('../fonts/Figtree-Bold.ttf') format('truetype');
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Figtree';
-    src: url('../fonts/Figtree-Bold.woff2') format('woff2'),
-         url('../fonts/Figtree-Bold.ttf') format('truetype');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Poppins';
-    src: url('../fonts/Poppins-Black.woff2') format('woff2'),
-         url('../fonts/Poppins-Black.ttf') format('truetype');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Poppins';
-    src: url('../fonts/Poppins-Black.woff2') format('woff2'),
-         url('../fonts/Poppins-Black.ttf') format('truetype');
-    font-weight: 900;
-    font-style: normal;
-    font-display: swap;
 }
 
 @font-face {
@@ -180,7 +144,7 @@ html, body {
 /* Brand Text */
 .brand-display {
     display: inline-block;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Roboto', sans-serif;
     font-size: clamp(3rem, 8vw, 6rem);
     font-weight: 900;
     color: #000000;
@@ -191,7 +155,7 @@ html, body {
 }
 
 .brand-display .red {
-    color: #e60012;
+    color: var(--arista-navy);
 }
 
 .brand-logo {
@@ -492,7 +456,7 @@ html, body {
 
 .price-table .offer-price {
     font-weight: 700;
-    color: #e60012;
+    color: var(--arista-navy);
     white-space: nowrap;
 }
 
@@ -519,23 +483,23 @@ html, body {
 
 .search-form .form-control:focus {
     background-color: #ffffff;
-    border-color: #e60012; /* GudangPC Red */
-    box-shadow: 0 0 0 0.25rem rgba(230, 0, 18, 0.15);
+    border-color: var(--arista-navy);
+    box-shadow: 0 0 0 0.25rem rgba(22, 50, 91, 0.15);
 }
 
 .search-form .btn-search {
     border-radius: 0 0.375rem 0.375rem 0;
-    background-color: #e60012;
+    background-color: var(--arista-navy);
     color: #ffffff;
-    border: 1px solid #e60012;
+    border: 1px solid var(--arista-navy);
     padding: 0.6rem 1.2rem;
     font-weight: 600;
     transition: background-color 0.2s ease;
 }
 
 .search-form .btn-search:hover {
-    background-color: #c4000f;
-    border-color: #c4000f;
+    background-color: var(--arista-navy-dark);
+    border-color: var(--arista-navy-dark);
     color: #ffffff;
 }
 
@@ -590,7 +554,7 @@ html, body {
 .moved-icon-lg { font-size: 3rem; }
 .moved-card-fill { width: 100%; height: 100%; display: block; }
 .moved-link-plain { color: inherit; text-decoration: none; }
-.moved-poppins-heading { font-family: 'Poppins', sans-serif; }
+.moved-poppins-heading { font-family: 'Roboto', sans-serif; }
 .moved-thumb-sm {
     width: auto;
     height: auto;
@@ -624,7 +588,11 @@ html, body {
 .site-navbar { position: sticky; top: 0; z-index: 1050; background-color: #fff; }
 
 /* Public navbar brand */
-.navbar .site-navbar-brand { font-family: 'Poppins'; font-size: 1.75rem; letter-spacing: -1px; font-weight: 400; }
+.navbar .site-navbar-brand { font-family: 'Roboto', sans-serif; font-size: 1.75rem; letter-spacing: -0.5px; font-weight: 900; }
+.brand-arista { color: var(--arista-navy); }
+.brand-jogja { color: #000000; }
+.site-footer .brand-jogja { color: #ffffff; }
+.site-footer .brand-arista { color: var(--arista-silver); }
 
 /* Public navbar avatar sizing */
 .avatar-sm {
@@ -642,3 +610,50 @@ html, body {
 
 /* Homepage brand link */
 .brand-link { text-decoration: none; color: inherit; display: block; }
+
+/* AristaJogja homepage */
+.arista-hero {
+    background: linear-gradient(135deg, var(--arista-navy) 0%, var(--arista-slate) 100%);
+}
+.arista-hero-eyebrow { color: var(--arista-silver); letter-spacing: 0.15em; }
+.feature-card { border-radius: 0.75rem; }
+.feature-icon {
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background-color: rgba(22, 50, 91, 0.1);
+    color: var(--arista-navy);
+    font-size: 1.4rem;
+}
+.article-card { border-radius: 0.75rem; overflow: hidden; }
+.article-card-thumb { height: 200px; object-fit: cover; }
+.arista-cta { background-color: #f8f9fa; }
+
+/* Numbered step badge */
+.badge-step {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+/* Theme primary overrides */
+.btn-primary {
+    background-color: var(--arista-navy);
+    border-color: var(--arista-navy);
+}
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    background-color: var(--arista-navy-dark);
+    border-color: var(--arista-navy-dark);
+}
+.text-primary {
+    color: var(--arista-navy) !important;
+}

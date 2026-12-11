@@ -82,30 +82,11 @@ if (!isset($displayName)) {
     <div class="col-md-8">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <h2 class="h4 mb-4">Daftar Keinginan Saya</h2>
-                <?php if (empty($wishlist)): ?>
-                    <p class="text-muted">Anda belum menyimpan produk apa pun.</p>
-                <?php else: ?>
-                    <div class="row g-3">
-                        <?php foreach ($wishlist as $item): ?>
-                            <div class="col-md-6">
-                                <div class="card h-100 border">
-                                    <div class="card-body">
-                                        <h5 class="card-title"><?= htmlspecialchars((string) $item['product_name']) ?></h5>
-                                        <p class="card-text text-muted small"><?= htmlspecialchars((string) $item['brand_name']) ?></p>
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <a href="<?= $base ?>/<?= htmlspecialchars((string) $item['category_slug']) ?>/<?= htmlspecialchars((string) $item['product_slug']) ?>" class="btn btn-sm btn-primary">Lihat Produk</a>
-                                            <form method="POST" action="<?= $base ?>/wishlist/remove/<?= (int) $item['product_id'] ?>" class="m-0">
-                                                <?= \App\Core\CsrfProtection::getHiddenInput() ?>
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
+                <h2 class="h4 mb-3">Jelajahi Artikel</h2>
+                <p class="text-muted mb-3">Temukan bacaan terbaru dan informasi bermanfaat dari AristaJogja.</p>
+                <a class="btn btn-primary" href="<?= $base ?>/artikel">
+                    <i class="bi bi-journal-text me-2"></i>Lihat Artikel
+                </a>
             </div>
         </div>
     </div>

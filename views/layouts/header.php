@@ -9,12 +9,12 @@ if (isset($GLOBALS['csp_nonce'])) {
 }
 // Set a default page title only if the controller did not provide one
 if (!isset($pageTitle)) {
-    $pageTitle = 'GudangPC';
+    $pageTitle = 'AristaJogja';
 }
 
 // Set a default meta description only if the controller did not provide one
 if (!isset($metaDescription)) {
-     $metaDescription = 'Perbandingan harga GudangPC';
+     $metaDescription = 'AristaJogja adalah wadah informasi, artikel, dan layanan digital untuk kebutuhan Anda.';
 }
 
 // Summernote is only needed on dashboard forms that use rich-text editors.
@@ -22,12 +22,12 @@ if (!isset($loadSummernote)) {
     $loadSummernote = false;
 }
 
-$documentTitle = $pageTitle . ' - GudangPC';
+$documentTitle = $pageTitle . ' - AristaJogja';
 $titleHasBrand = false;
-if (stripos($pageTitle, 'Gudang PC') !== false) {
+if (stripos($pageTitle, 'Arista Jogja') !== false) {
     $titleHasBrand = true;
 }
-if (stripos($pageTitle, 'GudangPC') !== false) {
+if (stripos($pageTitle, 'AristaJogja') !== false) {
     $titleHasBrand = true;
 }
 if ($titleHasBrand) {
@@ -300,7 +300,7 @@ if (isset($GLOBALS['requestUri']) && $GLOBALS['requestUri'] === '') {
     <?php if ($canonicalUrl !== ''): ?>
     <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl) ?>">
     <?php endif; ?>
-    <meta property="og:site_name" content="GudangPC">
+    <meta property="og:site_name" content="AristaJogja">
     <?php if ($ogImageValue !== ''): ?>
     <meta property="og:image" content="<?= htmlspecialchars($ogImageValue) ?>">
     <?php endif; ?>
@@ -379,12 +379,9 @@ if (isset($GLOBALS['requestUri']) && $GLOBALS['requestUri'] === '') {
 
     <link rel="icon" type="image/x-icon" href="<?= $base ?>/favicon.ico"> 
 
-    <link rel="preload" href="<?= $base ?>/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="<?= $base ?>/assets/fonts/Poppins-Black.woff2" as="font" type="font/woff2" crossorigin>
-    <?php if ($isHomepage): ?>
-    <link rel="preload" href="<?= $base ?>/uploads/images/hero-layer-bottom-portrait-opt.webp" as="image" type="image/webp" media="(max-width: 980px)" fetchpriority="high">
-    <link rel="preload" href="<?= $base ?>/uploads/images/hero-layer-bottom-landscape-opt.webp" as="image" type="image/webp" media="(min-width: 981px)" fetchpriority="high">
-    <?php endif; ?>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap">
 
     <?php if ($isDashboardLayout): ?>
     <link rel="preload" href="<?= $base ?>/assets/css/bootstrap-icons.min.css?v=1.0.2" as="style" data-async-style>

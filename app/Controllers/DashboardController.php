@@ -4,19 +4,18 @@ namespace App\Controllers;
 use PDO;
 use App\Core\Controller;
 use App\Models\UserModel;
-use App\Models\ProductModel;
-use App\Models\OfferModel;
 use App\Models\MemberModel;
-use App\Models\ClickModel;
+use App\Models\ArticleModel;
 use Exception;
 
+/**
+ * Serves the staff dashboard pages.
+ */
 class DashboardController extends Controller
 {
     private UserModel $userModel;
-    private ProductModel $productModel;
-    private OfferModel $offerModel;
     private MemberModel $memberModel;
-    private ClickModel $clickModel;
+    private ArticleModel $articleModel;
 
     /**
      * Inject the database connection and build the dashboard models.
@@ -25,14 +24,12 @@ class DashboardController extends Controller
     {
         parent::__construct($pdo);
         $this->userModel = new UserModel($pdo);
-        $this->productModel = new ProductModel($pdo);
-        $this->offerModel = new OfferModel($pdo);
         $this->memberModel = new MemberModel($pdo);
-        $this->clickModel = new ClickModel($pdo);
+        $this->articleModel = new ArticleModel($pdo);
     }
 
     /**
-     * Render the dashboard overview with catalog counters.
+     * Render the dashboard overview with member and article counters.
      */
     public function index(): void
     {
@@ -43,62 +40,18 @@ class DashboardController extends Controller
             return;
         }
 
-        $productCount = $this->productModel->countAll();
-        $offerCount = $this->offerModel->countActive();
         $memberCount = $this->memberModel->countByStatus('active');
+        $articleCount = 0;
+        $articleCountRow = $this->articleModel->queryOne('SELECT COUNT(*) AS c FROM articles');
+        if ($articleCountRow !== null) {
+            $articleCount = (int) $articleCountRow['c'];
+        }
 
         $this->view('dashboard/index', [
             'pageTitle' => 'Dashboard',
             'metaDescription' => 'Admin Dashboard - Overview of your application',
-            'productCount' => $productCount,
-            'offerCount' => $offerCount,
             'memberCount' => $memberCount,
-        ]);
-    }
-
-    /**
-     * Render affiliate click analytics for staff.
-     */
-    public function clicks(): void
-    {
-        $this->requireLogin();
-
-        if (isset($_SESSION['role']) && $_SESSION['role'] === 'visitor') {
-            $this->redirect('/member');
-            return;
-        }
-
-        $stmt = $this->pdo->prepare('SELECT COUNT(*) AS c FROM `offer_clicks`');
-        $stmt->execute();
-        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
-        $totalClicks = (int) $row['c'];
-
-        $sort = 'clicks';
-        if (isset($_GET['sort'])) {
-            $rawSort = (string) $_GET['sort'];
-            if ($rawSort === 'name' || $rawSort === 'id' || $rawSort === 'clicks') {
-                $sort = $rawSort;
-            }
-        }
-
-        $dir = 'desc';
-        if (isset($_GET['dir'])) {
-            $rawDir = (string) $_GET['dir'];
-            if ($rawDir === 'asc' || $rawDir === 'desc') {
-                $dir = $rawDir;
-            }
-        }
-
-        $clickStats = $this->clickModel->getProductClickStats($sort, $dir);
-
-        $this->view('dashboard/clicks', [
-            'pageTitle' => 'Click Analytics',
-            'metaDescription' => 'Click analytics - Affiliate click tracking overview',
-            'currentPage' => 'clicks',
-            'totalClicks' => $totalClicks,
-            'clickStats' => $clickStats,
-            'sort' => $sort,
-            'dir' => $dir,
+            'articleCount' => $articleCount,
         ]);
     }
 
@@ -193,6 +146,9 @@ class DashboardController extends Controller
         ]);
     }
 
+    /**
+     * Validate and store an uploaded avatar, returning its public path.
+     */
     private function handleAvatarUpload(array $file, int $userId): string
     {
         return $this->processAndSaveImage($file, 'uploads/avatars/', 'avatar_' . $userId);

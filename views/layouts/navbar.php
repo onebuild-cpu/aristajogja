@@ -63,24 +63,9 @@ if (stripos($requestUri, 'member') === 0) {
     $memberActive = 'active';
 }
 
-$categoriesActive = '';
-if (stripos($requestUri, 'categories') === 0) {
-    $categoriesActive = 'active';
-}
-
-$brandsActive = '';
-if (stripos($requestUri, 'brands') === 0) {
-    $brandsActive = 'active';
-}
-
 $articlesActive = '';
 if (stripos($requestUri, 'artikel') === 0) {
     $articlesActive = 'active';
-}
-
-$locationsActive = '';
-if (stripos($requestUri, 'locations') === 0) {
-    $locationsActive = 'active';
 }
 
 $profileHref = '/dashboard/profile';
@@ -90,7 +75,7 @@ if ($isVisitor) {
 ?>
 <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top shadow-sm site-navbar">
     <div class="container">
-        <a class="navbar-brand fw-bold site-navbar-brand" href="<?= $base ?>">Gudang<span class="text-danger">PC</span></a>
+        <a class="navbar-brand fw-bold site-navbar-brand" href="<?= $base ?>"><span class="brand-arista">Arista</span><span class="brand-jogja">Jogja</span></a>
 
         <div class="d-flex align-items-center">
             <?php if ($isLoggedIn && !$isVisitor): ?>
@@ -118,7 +103,7 @@ if ($isVisitor) {
             ?>
             <form class="d-flex mx-auto my-2 my-lg-0 search-form" action="<?= $base ?>/search" method="GET">
                 <div class="input-group">
-                    <input class="form-control search-input" type="search" name="q" placeholder="Cari komponen, monitor, CPU..." aria-label="Cari" value="<?= htmlspecialchars((string) $searchQuery) ?>">
+                    <input class="form-control search-input" type="search" name="q" placeholder="Cari artikel atau informasi..." aria-label="Cari" value="<?= htmlspecialchars((string) $searchQuery) ?>">
                     <button class="btn btn-search" type="submit">
                         <i class="bi bi-search"></i> <span class="d-none d-md-inline">Cari</span>
                     </button>
@@ -136,16 +121,7 @@ if ($isVisitor) {
                     <a class="nav-link <?= $homeActive ?>" href="<?= $base ?>">Beranda</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?= $categoriesActive ?>" href="<?= $base ?>/categories">Kategori</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link <?= $brandsActive ?>" href="<?= $base ?>/brands">Merek</a>
-                </li>
-                <!-- <li class="nav-item">
                     <a class="nav-link <?= $articlesActive ?>" href="<?= $base ?>/artikel">Artikel</a>
-                </li> -->
-                <li class="nav-item">
-                    <a class="nav-link <?= $locationsActive ?>" href="<?= $base ?>/locations">Lokasi Toko</a>
                 </li>
                 <?php /* Commented out because registration can only be done by root/admin
                 <?php if (!isset($_SESSION['user_id']) || $_SESSION['user_id'] == 0): ?>

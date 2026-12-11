@@ -1,243 +1,168 @@
+<?php
+$base = '';
+if (isset($GLOBALS['base'])) {
+    $base = $GLOBALS['base'];
+}
+$nonce = '';
+if (isset($GLOBALS['csp_nonce'])) {
+    $nonce = $GLOBALS['csp_nonce'];
+}
+if (!isset($latestArticles)) {
+    $latestArticles = [];
+}
+
+$homeUrl = \App\Core\Seo::absoluteUrl('/');
+
+$organizationData = [
+    '@context' => 'https://schema.org',
+    '@type' => 'Organization',
+    'name' => 'AristaJogja',
+    'url' => $homeUrl,
+    'logo' => $homeUrl . 'favicon.ico',
+    'description' => 'AristaJogja adalah wadah informasi, artikel, dan layanan digital untuk kebutuhan Anda.',
+    'areaServed' => [
+        '@type' => 'Country',
+        'name' => 'Indonesia',
+    ],
+];
+
+$websiteData = [
+    '@context' => 'https://schema.org',
+    '@type' => 'WebSite',
+    'name' => 'AristaJogja',
+    'url' => $homeUrl,
+    'inLanguage' => 'id-ID',
+    'potentialAction' => [
+        '@type' => 'SearchAction',
+        'target' => [
+            '@type' => 'EntryPoint',
+            'urlTemplate' => $homeUrl . 'search?q={search_term_string}',
+        ],
+        'query-input' => 'required name=search_term_string',
+    ],
+];
+?>
 <?php require_once __DIR__ . '/../layouts/header.php'; ?>
 <?php require_once __DIR__ . '/../layouts/navbar.php'; ?>
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "https://gudangpc.com/#organization",
-      "name": "GudangPC",
-      "alternateName": "Gudang PC",
-      "url": "https://gudangpc.com/",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://gudangpc.com/favicon.ico"
-      },
-      "description": "GudangPC adalah situs perbandingan harga komponen PC, laptop, smartphone, dan gadget terlengkap di Indonesia dari Tokopedia, Shopee, TikTok Shop, dan Lazada.",
-      "areaServed": {
-        "@type": "Country",
-        "name": "Indonesia"
-      }
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://gudangpc.com/#website",
-      "url": "https://gudangpc.com/",
-      "name": "GudangPC",
-      "description": "Bandingkan Harga PC, Laptop, HP & Gadget di berbagai marketplace Indonesia.",
-      "publisher": {
-        "@id": "https://gudangpc.com/#organization"
-      },
-      "inLanguage": "id-ID",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": {
-          "@type": "EntryPoint",
-          "urlTemplate": "https://gudangpc.com/search?q={search_term_string}"
-        },
-        "query-input": "required name=search_term_string"
-      }
-    }
-  ]
-}
-</script>
+<script type="application/ld+json" nonce="<?= $nonce ?>"><?= json_encode($organizationData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
+<script type="application/ld+json" nonce="<?= $nonce ?>"><?= json_encode($websiteData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
 
-<div>
-    <section class="parallax-hero">
-        <!-- Layer 1: Background (bottom layer) -->
-        <div class="parallax-layer layer-1" data-speed="0.2">
-            <picture>
-                <source media="(min-width: 981px)" srcset="<?= $base ?>/uploads/images/hero-layer-bottom-landscape-opt.webp" type="image/webp" width="2576" height="1438">
-                <img src="<?= $base ?>/uploads/images/hero-layer-bottom-portrait-opt.webp" alt="" class="parallax-img" width="800" height="1433" loading="eager" decoding="async" fetchpriority="high">
-            </picture>
-            <div class="parallax-fallback">LAYER 1 (Large Items)</div>
-        </div>
-
-        <!-- Layer 2: Middle -->
-        <!-- <div class="parallax-layer layer-2" data-speed="0.5">
-            <img src="<?= $base ?>/uploads/images/layer2-middle.webp" alt="Layer 2: Middle" class="parallax-img">
-            <div class="parallax-fallback">LAYER 2 (Medium Items)</div>
-        </div> -->
-
-        <!-- Layer 3: Foreground -->
-        <!-- <div class="parallax-layer layer-3" data-speed="0.8">
-            <img src="<?= $base ?>/uploads/images/layer3-foreground.webp" alt="Layer 3: Foreground" class="parallax-img">
-            <div class="parallax-fallback">LAYER 3 (Small Items)</div>
-        </div> -->
-
-        <!-- Brand Text -->
-        <div class="brand-container">
-            <span class="brand-display">Gudang<span class="red">PC</span></span>
-            <h1><strong>Banyak Toko, Satu Gudang!</strong></h1>
-            <h2 class="hero-tagline">Cari Harga Lebih Murah, Nggak Pakai Ribet.</h2>
-        </div>
-    </section>
-
-    <div class="row justify-content-center">
-    <div class="col-lg-9">
-
-    <section class="py-3">
-    <!--<section>-->
-        <div class="container">
-            <?php if (!empty($newestProducts)): ?>
-            <div class="mb-5">
-                <h2 class="section-title fw-bold mb-4">Produk Terbaru</h2>
-                <div class="row g-2 row-cols-2">
-                    <?php foreach ($newestProducts as $product): ?>
-                    <?php include __DIR__ . '/../public/_product_card.php'; ?>
-                    <?php endforeach; ?>
+<section class="arista-hero text-white">
+    <div class="container py-5">
+        <div class="row align-items-center py-5">
+            <div class="col-lg-8">
+                <p class="text-uppercase small fw-semibold arista-hero-eyebrow mb-3">AristaJogja</p>
+                <h1 class="display-4 fw-bold mb-3">Informasi dan Artikel untuk Kebutuhan Anda</h1>
+                <p class="lead mb-4">Temukan bacaan, wawasan, dan layanan digital yang relevan, tersusun rapi dalam satu tempat.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-light btn-lg fw-semibold" href="<?= $base ?>/artikel">Jelajahi Artikel</a>
+                    <a class="btn btn-outline-light btn-lg fw-semibold" href="<?= $base ?>/about">Tentang Kami</a>
                 </div>
             </div>
-            <?php endif; ?>
+        </div>
+    </div>
+</section>
 
-            <!-- Popular Categories -->
-            <div class="mb-5">
-                <h2 class="section-title fw-bold mb-4">Kategori Populer</h2>
-                <div class="row g-2 row-cols-2">
-                    <?php foreach ($categories as $category): ?>
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card">
+                    <div class="card-body p-4">
+                        <div class="feature-icon mb-3"><i class="bi bi-journal-text"></i></div>
+                        <h2 class="h5 fw-bold">Artikel Berkualitas</h2>
+                        <p class="text-muted mb-0">Bacaan yang disusun jelas dan mudah dipahami untuk menemani aktivitas Anda.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card">
+                    <div class="card-body p-4">
+                        <div class="feature-icon mb-3"><i class="bi bi-search"></i></div>
+                        <h2 class="h5 fw-bold">Pencarian Cepat</h2>
+                        <p class="text-muted mb-0">Temukan informasi yang Anda butuhkan dengan pencarian yang sederhana.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card">
+                    <div class="card-body p-4">
+                        <div class="feature-icon mb-3"><i class="bi bi-shield-check"></i></div>
+                        <h2 class="h5 fw-bold">Terpercaya</h2>
+                        <p class="text-muted mb-0">Konten dikelola dengan hati-hati agar tetap akurat dan bermanfaat.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Artikel Terbaru</h2>
+                <p class="text-muted mb-0">Bacaan terbaru dari AristaJogja.</p>
+            </div>
+            <a class="btn btn-outline-primary" href="<?= $base ?>/artikel">Lihat Semua</a>
+        </div>
+
+        <?php if (empty($latestArticles)): ?>
+            <p class="text-muted">Belum ada artikel yang dipublikasikan.</p>
+        <?php else: ?>
+            <div class="row g-4">
+                <?php foreach ($latestArticles as $article): ?>
                     <?php
-                    $categoryImagePath = '';
-                    if (isset($category['image'])) {
-                        $categoryImagePath = (string) $category['image'];
+                    $articleTitle = '';
+                    if (isset($article['title'])) {
+                        $articleTitle = (string) $article['title'];
+                    }
+                    $articleSlug = '';
+                    if (isset($article['slug'])) {
+                        $articleSlug = (string) $article['slug'];
+                    }
+                    $articleExcerpt = '';
+                    if (isset($article['excerpt'])) {
+                        $articleExcerpt = (string) $article['excerpt'];
+                    }
+                    $articleThumb = '';
+                    if (isset($article['thumbnail'])) {
+                        $articleThumb = (string) $article['thumbnail'];
+                    }
+                    $articleDate = '';
+                    if (isset($article['created_at'])) {
+                        $articleDate = date('d M Y', strtotime((string) $article['created_at']));
                     }
                     ?>
-                    <div class="col-md-3">
-                        <a href="<?= $base ?>/<?= htmlspecialchars((string) $category['slug']) ?>" class="category-card h-100 text-decoration-none text-dark">
-                            <div class="category-card-img">
-                                <?php if ($categoryImagePath === ''): ?>
-                                    <i class="bi bi-tag category-card-icon"></i>
-                                <?php else: ?>
-                                    <img src="<?= $base . htmlspecialchars($categoryImagePath) ?>" alt="<?= htmlspecialchars((string) $category['name']) ?>" loading="lazy" decoding="async">
+                    <div class="col-md-4">
+                        <a href="<?= $base ?>/artikel/<?= htmlspecialchars($articleSlug) ?>" class="card h-100 border-0 shadow-sm text-decoration-none text-dark article-card">
+                            <?php if ($articleThumb !== ''): ?>
+                                <img src="<?= $base . htmlspecialchars($articleThumb) ?>" alt="<?= htmlspecialchars($articleTitle) ?>" class="card-img-top article-card-thumb">
+                            <?php endif; ?>
+                            <div class="card-body p-4">
+                                <?php if ($articleDate !== ''): ?>
+                                    <small class="text-muted d-block mb-2"><?= htmlspecialchars($articleDate) ?></small>
+                                <?php endif; ?>
+                                <h3 class="h5 fw-bold mb-2"><?= htmlspecialchars($articleTitle) ?></h3>
+                                <?php if ($articleExcerpt !== ''): ?>
+                                    <p class="text-muted small mb-0"><?= htmlspecialchars($articleExcerpt) ?></p>
                                 <?php endif; ?>
                             </div>
-                            <div class="category-card-name">
-                                <?= htmlspecialchars((string) $category['name']) ?>
-                            </div>
                         </a>
                     </div>
-                    <?php endforeach; ?>
-                </div>
+                <?php endforeach; ?>
             </div>
-
-            <!-- Popular Brands -->
-            <div class="mb-5">
-                <h2 class="section-title fw-bold mb-4">Merek Populer</h2>
-                <div class="row g-2 gy-4 brand-grid">
-                    <?php foreach ($brands as $brand): ?>
-                    <?php
-                    $brandLogoPath = '';
-                    if (isset($brand['logo'])) {
-                        $brandLogoPath = (string) $brand['logo'];
-                    }
-                    ?>
-                    <div class="col brand-grid-item">
-                        <a href="<?= $base ?>/brand/<?= htmlspecialchars((string) $brand['slug']) ?>" class="brand-link">
-                            <div class="brand-item h-100">
-                                <div class="brand-logo-wrapper">
-                                    <?php if ($brandLogoPath !== ''): ?>
-                                        <img src="<?= $base . htmlspecialchars($brandLogoPath) ?>" alt="<?= htmlspecialchars((string) $brand['name']) ?>" class="brand-logo-home" loading="lazy" decoding="async">
-                                    <?php else: ?>
-                                        <div class="brand-logo-placeholder">
-                                            <span class="text-muted small">Brand</span>
-                                        </div>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="brand-name text-center small pt-2">
-                                    <?= htmlspecialchars((string) $brand['name']) ?>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-
-            <?php foreach ($categorySections as $section): ?>
-            <?php
-            $sectionCategory = $section['category'];
-            $sectionProducts = $section['products'];
-            ?>
-            <div class="mb-5">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="section-title fw-bold mb-0">Terbaru di <?= htmlspecialchars((string) $sectionCategory['name']) ?></h2>
-                    <a href="<?= $base ?>/<?= htmlspecialchars((string) $sectionCategory['slug']) ?>">Lihat semua</a>
-                </div>
-                <div class="row g-2 row-cols-2">
-                    <?php foreach ($sectionProducts as $product): ?>
-                    <?php include __DIR__ . '/../public/_product_card.php'; ?>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-            <?php endforeach; ?>
-
-            <?php foreach ($locationSections as $locationSection): ?>
-            <div class="mb-5">
-                <h2 class="section-title fw-bold mb-4">Toko di <?= htmlspecialchars((string) $locationSection['location_name']) ?></h2>
-                <div class="row g-2 row-cols-2">
-                    <?php foreach ($locationSection['sellers'] as $seller): ?>
-                    <?php include __DIR__ . '/../public/_seller_card.php'; ?>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-            <?php endforeach; ?>
-
-        </div>
-    </section>
+        <?php endif; ?>
     </div>
+</section>
+
+<section class="py-5 arista-cta">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-3">Butuh informasi lebih lanjut?</h2>
+        <p class="text-muted mb-4">Kami siap membantu Anda menemukan informasi yang tepat.</p>
+        <a class="btn btn-primary btn-lg fw-semibold" href="<?= $base ?>/contact">Hubungi Kami</a>
     </div>
-</div>
-
-<script nonce="<?= $nonce ?>">
-    window.addEventListener('load', () => {
-        const layers = document.querySelectorAll('.parallax-layer');
-        const brandContainer = document.querySelector('.brand-container');
-        const heroSection = document.querySelector('.parallax-hero');
-        let ticking = false;
-
-        if (layers.length === 0) {
-            return;
-        }
-
-        // Handle image fallbacks - hide failed images and show placeholders
-        const parallaxImgs = document.querySelectorAll('.parallax-img');
-        parallaxImgs.forEach(img => {
-            img.onerror = function() {
-                this.style.display = 'none';
-                const placeholder = (this.closest('picture') || this).nextElementSibling;
-                if (placeholder && placeholder.classList.contains('parallax-fallback')) {
-                    placeholder.style.display = 'flex';
-                }
-            };
-        });
-
-        const updateLayers = () => {
-            if (!ticking) {
-                window.requestAnimationFrame(() => {
-                    const scrolled = document.documentElement.scrollTop || document.body.scrollTop || window.pageYOffset;
-                    const heroHeight = heroSection.offsetHeight;
-
-                    if (scrolled <= heroHeight) {
-                        layers.forEach(layer => {
-                            const speed = parseFloat(layer.getAttribute('data-speed'));
-                            const yPos = -(scrolled * speed);
-                            layer.style.transform = `translateY(${yPos}px)`;
-                        });
-
-                        if (brandContainer) {
-                            // Text stays fixed at bottom center - no movement on scroll
-                            brandContainer.style.opacity = 1;
-                        }
-                    }
-                    ticking = false;
-                });
-                ticking = true;
-            }
-        };
-
-        window.addEventListener('scroll', updateLayers);
-    });
-</script>
+</section>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>

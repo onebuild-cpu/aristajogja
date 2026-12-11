@@ -76,7 +76,6 @@ if ($total > 0) {
                     <thead>
                         <tr>
                             <th scope="col">Query Text</th>
-                            <th scope="col">Matching Products</th>
                             <th scope="col">Cached Results</th>
                             <th scope="col">Tanggal Dibuat</th>
                             <th scope="col">Status Sitemap</th>
@@ -87,7 +86,7 @@ if ($total > 0) {
                     <tbody>
                     <?php if (empty($queries)): ?>
                         <tr>
-                            <td colspan="7" class="text-center text-muted">No search queries found.</td>
+                            <td colspan="6" class="text-center text-muted">No search queries found.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($queries as $queryRow): ?>
@@ -100,11 +99,6 @@ if ($total > 0) {
                             $queryText = '';
                             if (isset($queryRow['query_text'])) {
                                 $queryText = (string) $queryRow['query_text'];
-                            }
-
-                            $matchingProducts = 0;
-                            if (isset($queryRow['matching_products'])) {
-                                $matchingProducts = (int) $queryRow['matching_products'];
                             }
 
                             $resultCount = 0;
@@ -154,7 +148,6 @@ if ($total > 0) {
                             ?>
                         <tr>
                             <td><?= htmlspecialchars($queryText) ?></td>
-                            <td><?= $matchingProducts ?> products</td>
                             <td><?= $resultCount ?></td>
                             <td><?= htmlspecialchars($createdAt) ?></td>
                             <td><span class="badge <?= $sitemapBadgeClass ?>"><?= htmlspecialchars($sitemapLabel) ?></span></td>

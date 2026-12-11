@@ -19,8 +19,8 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-3 mb-4">
-                    <p class="h5 fw-bold mb-3"><span class="text-white">Gudang</span><span class="text-danger">PC</span></p>
-                    <p class="small">GudangPC adalah situs perbandingan harga PC dan gadget terlengkap di Indonesia. Temukan harga terbaik dari Tokopedia, Shopee, TikTok Shop, dan Lazada.</p>
+                    <p class="h5 fw-bold mb-3"><span class="brand-arista">Arista</span><span class="brand-jogja">Jogja</span></p>
+                    <p class="small">AristaJogja adalah wadah informasi, artikel, dan layanan digital untuk kebutuhan Anda.</p>
                     <div class="d-flex gap-3">
                         <a href="#" class="text-light" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
                         <a href="#" class="text-light" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
@@ -29,13 +29,12 @@
                 </div>
 
                 <div class="col-md-3 mb-4">
-                    <p class="h6 fw-bold mb-3">Kategori Populer</p>
+                    <p class="h6 fw-bold mb-3">Jelajahi</p>
                     <ul class="list-unstyled small">
-                        <li class="mb-2"><a class="text-light text-decoration-none" href="<?= $base ?>/laptops-tablets">Laptops & Tablets</a></li>
-                        <li class="mb-2"><a class="text-light text-decoration-none" href="<?= $base ?>/pc-components">PC Components</a></li>
-                        <li class="mb-2"><a class="text-light text-decoration-none" href="<?= $base ?>/desktop-and-complete-systems">Desktop & AIO</a></li>
-                        <li class="mb-2"><a class="text-light text-decoration-none" href="<?= $base ?>/mobile-phones">Mobile Phones</a></li>
-                        <li class="mb-2"><a class="text-light text-decoration-none" href="<?= $base ?>/monitors-and-displays">Monitor</a></li>
+                        <li class="mb-2"><a class="text-light text-decoration-none" href="<?= $base ?>/">Beranda</a></li>
+                        <li class="mb-2"><a class="text-light text-decoration-none" href="<?= $base ?>/artikel">Artikel</a></li>
+                        <li class="mb-2"><a class="text-light text-decoration-none" href="<?= $base ?>/about">Tentang Kami</a></li>
+                        <li class="mb-2"><a class="text-light text-decoration-none" href="<?= $base ?>/how-it-works">Cara Kerja</a></li>
                     </ul>
                 </div>
 
@@ -68,8 +67,8 @@
             <hr class="border-secondary">
 
             <div class="text-center small">
-                <p class="mb-1">&copy; <?= date('Y') ?> GudangPC. Hak cipta dilindungi.</p>
-                <p class="text-white-50 mb-0">GudangPC mungkin menerima komisi dari pembelian yang dilakukan melalui link di situs ini. Harga dan ketersediaan produk dapat berubah sewaktu-waktu.</p>
+                <p class="mb-1">&copy; <?= date('Y') ?> AristaJogja. Hak cipta dilindungi.</p>
+                <p class="text-white-50 mb-0">AristaJogja menyajikan informasi dan artikel yang dapat berubah sewaktu-waktu.</p>
             </div>
         </div>
     </footer>

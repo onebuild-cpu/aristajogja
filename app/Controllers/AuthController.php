@@ -9,7 +9,6 @@ use PDO;
 use App\Core\Controller;
 use App\Models\UserModel;
 use App\Models\MemberModel;
-use App\Models\MemberInterestModel;
 use App\Core\CsrfProtection;
 use App\Core\RateLimiter;
 use App\Core\RateLimitException;
@@ -21,7 +20,6 @@ class AuthController extends Controller
 {
     private UserModel $model;
     private MemberModel $memberModel;
-    private MemberInterestModel $interestModel;
     private RateLimiter $rateLimiter;
 
     /**
@@ -32,30 +30,7 @@ class AuthController extends Controller
         parent::__construct($pdo);
         $this->model       = new UserModel($pdo);
         $this->memberModel = new MemberModel($pdo);
-        $this->interestModel = new MemberInterestModel($pdo);
         $this->rateLimiter = new RateLimiter($pdo);
-    }
-
-    /**
-     * Remember the catalog page the visitor came from, for sign-up attribution.
-     * Other referrers are ignored so an earlier catalog page is kept.
-     */
-    private function rememberReferrer(): void
-    {
-        if (!isset($_SERVER['HTTP_REFERER'])) {
-            return;
-        }
-
-        try {
-            $resolved = $this->interestModel->resolveFromUrl((string) $_SERVER['HTTP_REFERER']);
-        } catch (\Throwable $e) {
-            return;
-        }
-
-        if (!empty($resolved)) {
-            $_SESSION['oauth_referrer_category_id'] = $resolved['category_id'];
-            $_SESSION['oauth_referrer_product_id'] = $resolved['product_id'];
-        }
     }
 
     /**
@@ -63,7 +38,6 @@ class AuthController extends Controller
      */
     public function showLogin(): void
     {
-        $this->rememberReferrer();
         $this->view('auth/login', ['pageTitle' => 'Masuk']);
     }
 
@@ -72,7 +46,6 @@ class AuthController extends Controller
      */
     public function showRegister(): void
     {
-        $this->rememberReferrer();
         $this->view('auth/register', ['pageTitle' => 'Daftar']);
     }
 
@@ -153,39 +126,8 @@ class AuthController extends Controller
             return;
         }
 
-        $this->logSignupAttribution($newMemberId);
-
         $_SESSION['success'] = 'Registration successful. An administrator must activate your account before you can sign in.';
         $this->redirect('/login');
-    }
-
-    /**
-     * Log the sign-up attribution row and clear the stored referrer.
-     * Tracking errors never break registration.
-     */
-    private function logSignupAttribution(int $memberId): void
-    {
-        $categoryId = 0;
-        if (isset($_SESSION['oauth_referrer_category_id'])) {
-            $categoryId = (int) $_SESSION['oauth_referrer_category_id'];
-        }
-        $productId = null;
-        if (isset($_SESSION['oauth_referrer_product_id']) && (int) $_SESSION['oauth_referrer_product_id'] > 0) {
-            $productId = (int) $_SESSION['oauth_referrer_product_id'];
-        }
-
-        unset($_SESSION['oauth_referrer_category_id']);
-        unset($_SESSION['oauth_referrer_product_id']);
-
-        if ($categoryId <= 0) {
-            return;
-        }
-
-        try {
-            $this->interestModel->logSignup($memberId, $categoryId, $productId);
-        } catch (\Throwable $e) {
-            return;
-        }
     }
 
     /**

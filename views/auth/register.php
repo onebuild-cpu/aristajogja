@@ -75,7 +75,7 @@ if (isset($_POST['email'])) {
                                 </button>
                             </div>
                             <p class="text-muted small text-center mt-3 mb-0">
-                                Dengan bergabung atau masuk, Anda menyetujui <a href="<?= $base ?>/privacy">Kebijakan Privasi</a> GudangPC, termasuk penggunaan data terenkripsi untuk menampilkan promo yang relevan di Google dan Meta (dapat dinonaktifkan kapan saja di halaman Profil).
+                                Dengan bergabung atau masuk, Anda menyetujui <a href="<?= $base ?>/privacy">Kebijakan Privasi</a> AristaJogja.
                             </p>
                         </form>
                         <p class="text-center mt-3">

@@ -90,15 +90,9 @@ $router->addRoute('', 'HomeController', 'index');
 $router->addRoute('search', 'PublicSearchController', 'index');
 $router->addRoute('search/([a-z0-9-]+)', 'PublicSearchController', 'show');
 
-// Public catalog routes
-$router->addRoute('categories', 'PublicCategoryController', 'index');
-$router->addRoute('brands', 'PublicBrandController', 'index');
-$router->addRoute('locations', 'PublicLocationController', 'index');
-$router->addRoute('brand/([a-z0-9-]+)', 'PublicBrandController', 'show');
-$router->addRoute('seller/([a-z0-9-]+)', 'PublicVendorController', 'show');
+// Public content routes
 $router->addRoute('artikel', 'PublicArticleController', 'index');
 $router->addRoute('artikel/([a-z0-9-]+)', 'PublicArticleController', 'show');
-$router->addRoute('go/(\d+)', 'PublicProductController', 'go');
 $router->addRoute('sitemap\.xml', 'SitemapController', 'index');
 $router->addRoute('sitemap-articles\.xml', 'SitemapController', 'articles');
 $router->addRoute('sitemap-search\.xml', 'SitemapController', 'search');
@@ -126,8 +120,6 @@ $router->addRoute('logout', 'AuthController', 'logout');                // POST 
 $router->addRoute('register', 'AuthController', 'showRegister');              // GET /register
 $router->addRoute('register/submit', 'AuthController', 'register');          // POST /register
 $router->addRoute('verify-email/([a-zA-Z0-9]+)', 'AuthController', 'verifyEmail'); // GET /verify-email/<token>
-$router->addRoute('wishlist/add/(\d+)', 'WishlistController', 'add');
-$router->addRoute('wishlist/remove/(\d+)', 'WishlistController', 'remove');
 
 // Social auth routes
 $router->addRoute('auth/google/redirect', 'SocialAuthController', 'redirectToGoogle');
@@ -142,7 +134,6 @@ $router->addRoute('member/profile', 'MemberAreaController', 'profile');
 // Protected route example
 $router->addRoute('dashboard', 'DashboardController', 'index');
 $router->addRoute('dashboard/profile', 'DashboardController', 'profile');
-$router->addRoute('dashboard/clicks', 'DashboardController', 'clicks');
 
 // Search analytics module (admin, root)
 $router->addRoute('dashboard/search', 'AdminSearchController', 'index');
@@ -170,35 +161,6 @@ $router->addRoute('dashboard/members/export', 'MemberController', 'exportAudienc
 $router->addRoute('dashboard/members/(\d+)/activate', 'MemberController', 'activate');
 $router->addRoute('dashboard/members/(\d+)/ban', 'MemberController', 'ban');
 
-// Categories module (admin, root)
-$router->addRoute('dashboard/categories', 'AdminCategoryController', 'index');
-$router->addRoute('dashboard/categories/create', 'AdminCategoryController', 'create');
-$router->addRoute('dashboard/categories/store', 'AdminCategoryController', 'store');
-$router->addRoute('dashboard/categories/(\d+)/edit', 'AdminCategoryController', 'edit');
-$router->addRoute('dashboard/categories/(\d+)/update', 'AdminCategoryController', 'update');
-$router->addRoute('dashboard/categories/(\d+)/delete', 'AdminCategoryController', 'delete');
-
-// Brands module (admin, root)
-$router->addRoute('dashboard/brands', 'AdminBrandController', 'index');
-$router->addRoute('dashboard/brands/create', 'AdminBrandController', 'create');
-$router->addRoute('dashboard/brands/store', 'AdminBrandController', 'store');
-$router->addRoute('dashboard/brands/(\d+)/edit', 'AdminBrandController', 'edit');
-$router->addRoute('dashboard/brands/(\d+)/update', 'AdminBrandController', 'update');
-$router->addRoute('dashboard/brands/(\d+)/delete', 'AdminBrandController', 'delete');
-
-// Stores module (admin, root)
-$router->addRoute('dashboard/stores', 'AdminStoreController', 'index');
-$router->addRoute('dashboard/stores/create', 'AdminStoreController', 'create');
-$router->addRoute('dashboard/stores/store', 'AdminStoreController', 'store');
-$router->addRoute('dashboard/stores/(\d+)/edit', 'AdminStoreController', 'edit');
-$router->addRoute('dashboard/stores/(\d+)/update', 'AdminStoreController', 'update');
-$router->addRoute('dashboard/stores/(\d+)/delete', 'AdminStoreController', 'delete');
-
-// Vendors module (admin, root)
-$router->addRoute('dashboard/vendors', 'AdminVendorController', 'index');
-$router->addRoute('dashboard/vendors/create', 'AdminVendorController', 'create');
-$router->addRoute('dashboard/vendors/store', 'AdminVendorController', 'store');
-
 // Articles module (admin, root)
 $router->addRoute('dashboard/articles', 'AdminBlogController', 'index');
 $router->addRoute('dashboard/articles/create', 'AdminBlogController', 'create');
@@ -207,39 +169,10 @@ $router->addRoute('dashboard/articles/(\d+)/edit', 'AdminBlogController', 'edit'
 $router->addRoute('dashboard/articles/(\d+)/update', 'AdminBlogController', 'update');
 $router->addRoute('dashboard/articles/(\d+)/delete', 'AdminBlogController', 'delete');
 $router->addRoute('dashboard/articles/(\d+)/toggle', 'AdminBlogController', 'toggleStatus');
-$router->addRoute('dashboard/vendors/(\d+)/edit', 'AdminVendorController', 'edit');
-$router->addRoute('dashboard/vendors/(\d+)/update', 'AdminVendorController', 'update');
-$router->addRoute('dashboard/vendors/(\d+)/delete', 'AdminVendorController', 'delete');
-
-// Locations module (admin, root)
-$router->addRoute('dashboard/locations', 'AdminLocationController', 'index');
-$router->addRoute('dashboard/locations/create', 'AdminLocationController', 'create');
-$router->addRoute('dashboard/locations/store', 'AdminLocationController', 'store');
-$router->addRoute('dashboard/locations/(\d+)/edit', 'AdminLocationController', 'edit');
-$router->addRoute('dashboard/locations/(\d+)/update', 'AdminLocationController', 'update');
-$router->addRoute('dashboard/locations/(\d+)/delete', 'AdminLocationController', 'delete');
-
-// Products module (admin, root)
-$router->addRoute('dashboard/products', 'AdminProductController', 'index');
-$router->addRoute('dashboard/products/create', 'AdminProductController', 'create');
-$router->addRoute('dashboard/products/store', 'AdminProductController', 'store');
-$router->addRoute('dashboard/products/import', 'AdminProductImportController', 'index');
-$router->addRoute('dashboard/products/import/template', 'AdminProductImportController', 'downloadTemplate');
-$router->addRoute('dashboard/products/import/store', 'AdminProductImportController', 'store');
-$router->addRoute('dashboard/products/(\d+)/edit', 'AdminProductController', 'edit');
-$router->addRoute('dashboard/products/(\d+)/update', 'AdminProductController', 'update');
-$router->addRoute('dashboard/products/(\d+)/delete', 'AdminProductController', 'delete');
-$router->addRoute('dashboard/products/(\d+)/offer/store', 'AdminProductController', 'storeOffer');
-$router->addRoute('dashboard/products/(\d+)/offer/(\d+)/update', 'AdminProductController', 'updateOffer');
-$router->addRoute('dashboard/products/(\d+)/offer/(\d+)/delete', 'AdminProductController', 'deleteOffer');
 
 // Settings module (admin, root)
 $router->addRoute('dashboard/settings', 'AdminSettingController', 'index');
 $router->addRoute('dashboard/settings/update', 'AdminSettingController', 'update');
-
-// Clean public catalog routes (wildcards must stay last)
-$router->addRoute('([a-z0-9-]+)', 'PublicCategoryController', 'show');
-$router->addRoute('([a-z0-9-]+)/([a-z0-9-]+)', 'PublicProductController', 'show');
 
 // Dispatch request - FIXED FOR SUBDIRECTORY
 $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);

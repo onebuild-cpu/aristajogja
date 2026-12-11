@@ -5,7 +5,6 @@ use PDO;
 use App\Core\Controller;
 use App\Core\CsrfProtection;
 use App\Core\Validator;
-use App\Models\CategoryModel;
 use App\Models\MemberModel;
 use Exception;
 
@@ -15,7 +14,6 @@ use Exception;
 class MemberController extends Controller
 {
     private MemberModel $memberModel;
-    private CategoryModel $categoryModel;
 
     /**
      * Inject the database connection and build the member model.
@@ -24,7 +22,6 @@ class MemberController extends Controller
     {
         parent::__construct($pdo);
         $this->memberModel = new MemberModel($pdo);
-        $this->categoryModel = new CategoryModel($pdo);
     }
 
     /**
@@ -41,7 +38,6 @@ class MemberController extends Controller
             'metaDescription' => 'Manage public member accounts',
             'currentPage' => 'members',
             'members' => $members,
-            'categories' => $this->categoryModel->findAllOrdered(),
         ]);
     }
 
@@ -133,26 +129,7 @@ class MemberController extends Controller
             $days = (int) $timeframe;
         }
 
-        $segment = '';
-        if (isset($_POST['segment'])) {
-            $segment = Validator::sanitize((string) $_POST['segment'], 10);
-        }
-        $categoryId = 0;
-        if ($segment !== 'all') {
-            if (!Validator::integer($segment, 1)) {
-                $_SESSION['error'] = 'Please choose a segment.';
-                $this->redirect('/dashboard/members');
-                return;
-            }
-            $categoryId = (int) $segment;
-            if (!$this->categoryModel->findById($categoryId)) {
-                $_SESSION['error'] = 'Category not found.';
-                $this->redirect('/dashboard/members');
-                return;
-            }
-        }
-
-        $members = $this->memberModel->findRemarketingAudience($categoryId, $days);
+        $members = $this->memberModel->findRemarketingAudience(0, $days);
 
         $isGoogle = false;
         if ($platform === 'google') {
@@ -201,10 +178,7 @@ class MemberController extends Controller
         }
 
         $segmentLabel = 'all';
-        if ($categoryId > 0) {
-            $segmentLabel = 'category-' . $categoryId;
-        }
-        $filename = 'gudangpc-' . $platform . '-audience-' . $segmentLabel . '-' . $timeframe . '-' . date('Ymd') . '.csv';
+        $filename = 'aristajogja-' . $platform . '-audience-' . $segmentLabel . '-' . $timeframe . '-' . date('Ymd') . '.csv';
 
         header('Content-Type: text/csv; charset=UTF-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');

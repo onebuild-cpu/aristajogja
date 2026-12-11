@@ -134,9 +134,8 @@ class MemberModel extends Model
 
     /**
      * Return active, consented members for a remarketing audience export.
-     * With a category ID, only members with a logged interest in that category are returned,
-     * limited to the last N days when $days is above 0. Without one, all consented members
-     * are returned, limited to those who signed up in the last N days. One row per member.
+     * Limited to members who signed up in the last N days when $days is above 0.
+     * The $categoryId argument is kept for callers but no longer filters results.
      */
     public function findRemarketingAudience(int $categoryId, int $days): array
     {
@@ -145,15 +144,7 @@ class MemberModel extends Model
                 WHERE m.status = 'active' AND m.marketing_consent = 1";
         $params = [];
 
-        if ($categoryId > 0) {
-            $sql .= " AND EXISTS (SELECT 1 FROM member_interests i
-                                  WHERE i.member_id = m.id AND i.category_id = ?";
-            $params[] = $categoryId;
-            if ($days > 0) {
-                $sql .= " AND i.created_at >= DATE_SUB(NOW(), INTERVAL {$days} DAY)";
-            }
-            $sql .= ")";
-        } elseif ($days > 0) {
+        if ($days > 0) {
             $sql .= " AND m.created_at >= DATE_SUB(NOW(), INTERVAL {$days} DAY)";
         }
 

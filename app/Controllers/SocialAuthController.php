@@ -5,13 +5,11 @@ use PDO;
 use App\Core\Controller;
 use App\Core\CsrfProtection;
 use App\Models\MemberModel;
-use App\Models\MemberInterestModel;
 use Exception;
 
 class SocialAuthController extends Controller
 {
     private MemberModel $memberModel;
-    private MemberInterestModel $interestModel;
 
     /**
      * Inject the database connection and build the member model.
@@ -20,7 +18,6 @@ class SocialAuthController extends Controller
     {
         parent::__construct($pdo);
         $this->memberModel = new MemberModel($pdo);
-        $this->interestModel = new MemberInterestModel($pdo);
     }
 
     /**
@@ -118,79 +115,28 @@ class SocialAuthController extends Controller
     }
 
     /**
-     * Remember the default marketing consent and the catalog page that led to sign-in.
+     * Remember the default marketing consent for new social accounts.
      * New social accounts start opted in and can revoke consent from their profile.
      */
     private function captureOAuthContext(): void
     {
         $_SESSION['oauth_marketing_consent'] = 1;
-
-        $candidates = [];
-        if (isset($_GET['ref'])) {
-            $candidates[] = (string) $_GET['ref'];
-        }
-        if (isset($_SERVER['HTTP_REFERER'])) {
-            $candidates[] = (string) $_SERVER['HTTP_REFERER'];
-        }
-
-        foreach ($candidates as $candidate) {
-            $resolved = [];
-            try {
-                $resolved = $this->interestModel->resolveFromUrl($candidate);
-            } catch (\Throwable $e) {
-                $resolved = [];
-            }
-            if (!empty($resolved)) {
-                $_SESSION['oauth_referrer_category_id'] = $resolved['category_id'];
-                $_SESSION['oauth_referrer_product_id'] = $resolved['product_id'];
-                break;
-            }
-        }
     }
 
     /**
-     * Read and clear the stored consent and referrer values.
+     * Read and clear the stored consent value.
      */
     private function takeOAuthContext(): array
     {
-        $context = ['consent' => 0, 'category_id' => 0, 'product_id' => 0];
+        $context = ['consent' => 0];
 
         if (isset($_SESSION['oauth_marketing_consent']) && (int) $_SESSION['oauth_marketing_consent'] === 1) {
             $context['consent'] = 1;
         }
-        if (isset($_SESSION['oauth_referrer_category_id'])) {
-            $context['category_id'] = (int) $_SESSION['oauth_referrer_category_id'];
-        }
-        if (isset($_SESSION['oauth_referrer_product_id'])) {
-            $context['product_id'] = (int) $_SESSION['oauth_referrer_product_id'];
-        }
 
         unset($_SESSION['oauth_marketing_consent']);
-        unset($_SESSION['oauth_referrer_category_id']);
-        unset($_SESSION['oauth_referrer_product_id']);
 
         return $context;
-    }
-
-    /**
-     * Log the sign-up attribution row. Tracking errors never break sign-in.
-     */
-    private function logSignup(int $memberId, array $context): void
-    {
-        if ($context['category_id'] <= 0) {
-            return;
-        }
-
-        $productId = null;
-        if ($context['product_id'] > 0) {
-            $productId = $context['product_id'];
-        }
-
-        try {
-            $this->interestModel->logSignup($memberId, $context['category_id'], $productId);
-        } catch (\Throwable $e) {
-            return;
-        }
     }
 
     /**
@@ -231,7 +177,6 @@ class SocialAuthController extends Controller
                     $this->redirect('/login');
                     return;
                 }
-                $this->logSignup($memberId, $context);
             }
         }
 
@@ -351,7 +296,6 @@ class SocialAuthController extends Controller
                     $newMemberId = $this->memberModel->registerFromSocial($email, $context['consent']);
                     $this->memberModel->linkSocialAccount($newMemberId, 'google', $providerId);
                     $member = $this->memberModel->findById($newMemberId);
-                    $this->logSignup($newMemberId, $context);
                 }
             }
 

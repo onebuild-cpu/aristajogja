@@ -40,17 +40,7 @@ if (!isset($metaDescription)) {
                     <form method="POST" action="<?= $base ?>/dashboard/members/export" class="row g-3 align-items-end">
                         <?= \App\Core\CsrfProtection::getHiddenInput() ?>
 
-                        <div class="col-md-4">
-                            <label for="export_segment" class="form-label">Segment</label>
-                            <select class="form-select" id="export_segment" name="segment">
-                                <option value="all">All Consented Members (General)</option>
-                                <?php foreach ($categories as $category): ?>
-                                    <option value="<?= (int) $category['id'] ?>"><?= htmlspecialchars((string) $category['name']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-
-                        <div class="col-md-3">
+                        <div class="col-md-5">
                             <label for="export_timeframe" class="form-label">Timeframe</label>
                             <select class="form-select" id="export_timeframe" name="timeframe">
                                 <option value="30">Last 30 days</option>
@@ -59,7 +49,7 @@ if (!isset($metaDescription)) {
                             </select>
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-5">
                             <label for="export_platform" class="form-label">Platform format</label>
                             <select class="form-select" id="export_platform" name="platform">
                                 <option value="google">Google Ads Customer Match</option>
@@ -73,7 +63,7 @@ if (!isset($metaDescription)) {
                             </button>
                         </div>
                     </form>
-                    <div class="form-text mt-2">For a category segment, the timeframe applies to the member's logged activity in that category. For the general segment, it applies to the sign-up date.</div>
+                    <div class="form-text mt-2">The timeframe applies to the member's sign-up date.</div>
                 </div>
             </div>
 

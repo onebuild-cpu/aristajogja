@@ -20,17 +20,17 @@ if (!isset($metaDescription)) {
 <div class="container py-5">
     <div class="row justify-content-center">
     <div class="col-lg-9">
-    <h1 class="fw-bold mb-4">Pengungkapan Afiliasi</h1>
+    <h1 class="fw-bold mb-4">Pengungkapan</h1>
 
     <hr>
 
-    <p>GudangPC adalah situs perbandingan harga yang berpartisipasi dalam program afiliasi dari berbagai marketplace (seperti Tokopedia, Shopee, Lazada, dll).</p>
+    <p>AristaJogja adalah situs informasi dan artikel. Kami tidak menjual produk dan tidak memproses pembayaran secara langsung.</p>
 
     <h2 class="h4 mt-4">Artinya</h2>
-    <p>Jika Anda mengklik link produk di situs kami dan melakukan pembelian, kami mungkin menerima komisi dari penjual atau platform tersebut. Komisi ini <strong>tidak menambah biaya apapun</strong> yang harus Anda bayarkan.</p>
+    <p>Konten di situs ini disediakan untuk tujuan informasi. Jika terdapat tautan ke situs pihak ketiga, tautan tersebut tidak merupakan penawaran atau jaminan dari AristaJogja.</p>
 
     <h2 class="h4 mt-4">Integritas</h2>
-    <p>Komisi ini membantu kami membiayai operasional situs dan menjaga agar layanan perbandingan harga ini tetap gratis untuk Anda. Kami berkomitmen untuk menampilkan harga dan perbandingan secara jujur dan objektif.</p>
+    <p>Kami berkomitmen menyajikan informasi secara jujur dan objektif. Konten dapat diperbarui sewaktu-waktu tanpa pemberitahuan terlebih dahulu.</p>
 </div>
 </div>
 </div>
