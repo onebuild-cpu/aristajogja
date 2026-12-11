@@ -23,3 +23,5 @@ dumps/
 check-tickets.ps1
 database/backup_*.sql
 .env-example.local
+
+public/error_log
