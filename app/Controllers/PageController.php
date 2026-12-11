@@ -14,6 +14,11 @@ class PageController extends Controller
      */
     public function about(): void
     {
+        $sitePage = \App\Core\SitePageRenderer::resolve($this->pdo, 'about', '/about', 'Tentang Kami - AristaJogja');
+        if ($sitePage !== null) {
+            $this->view('public/brochures/show', $sitePage);
+            return;
+        }
         $seo = [
             'schema_markup' => '{"@context":"https://schema.org","@type":"AboutPage","name":"AristaJogja","url":"https://aristajogja.com","description":"Situs informasi, artikel, dan layanan digital dari AristaJogja untuk pembaca di Indonesia.","author":"AristaJogja"}',
             '@type' => 'Organization',
@@ -33,6 +38,11 @@ class PageController extends Controller
      */
     public function howItWorks(): void
     {
+        $sitePage = \App\Core\SitePageRenderer::resolve($this->pdo, 'how-it-works', '/how-it-works', 'Cara Kerja - AristaJogja');
+        if ($sitePage !== null) {
+            $this->view('public/brochures/show', $sitePage);
+            return;
+        }
 $schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara Kerja AristaJogja","description":"Cara menemukan dan memanfaatkan informasi di AristaJogja","totalSteps":3,"step":[{"@type":"HowToStep","name":"Telusuri Artikel","text":"Jelajahi daftar artikel yang tersedia di halaman Artikel."},{"@type":"HowToStep","name":"Gunakan Pencarian","text":"Masukkan kata kunci pada kolom pencarian untuk menemukan topik yang Anda butuhkan."},{"@type":"HowToStep","name":"Baca & Manfaatkan","text":"Baca artikel yang relevan dan gunakan informasinya sesuai kebutuhan Anda."}],"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Apakah AristaJogja menjual barang secara langsung?","acceptedAnswer":{"@type":"Answer","text":"Tidak. AristaJogja adalah situs informasi dan artikel, bukan toko online."}},{"@type":"Question","name":"Apakah konten AristaJogja selalu diperbarui?","acceptedAnswer":{"@type":"Answer","text":"Kami berupaya menjaga konten tetap relevan dan memperbaruinya secara berkala sesuai kebutuhan."}},{"@type":"Question","name":"Bagaimana cara menghubungi AristaJogja?","acceptedAnswer":{"@type":"Answer","text":"Silakan kunjungi halaman Hubungi Kami untuk informasi kontak."}}]}';
         $seo = [
             'schema_markup' => $schemaMarkup
@@ -48,6 +58,11 @@ $schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara K
      */
     public function contact(): void
     {
+        $sitePage = \App\Core\SitePageRenderer::resolve($this->pdo, 'contact', '/contact', 'Hubungi Kami - AristaJogja');
+        if ($sitePage !== null) {
+            $this->view('public/brochures/show', $sitePage);
+            return;
+        }
         $this->view('pages/contact', [
             'pageTitle' => 'Hubungi Kami',
             'metaDescription' => 'Hubungi AristaJogja.',
@@ -59,6 +74,11 @@ $schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara K
      */
     public function privacy(): void
     {
+        $sitePage = \App\Core\SitePageRenderer::resolve($this->pdo, 'privacy', '/privacy', 'Kebijakan Privasi - AristaJogja');
+        if ($sitePage !== null) {
+            $this->view('public/brochures/show', $sitePage);
+            return;
+        }
         $this->view('pages/privacy', [
             'pageTitle' => 'Kebijakan Privasi',
             'metaDescription' => 'Kebijakan privasi AristaJogja.',
@@ -70,6 +90,11 @@ $schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara K
      */
     public function terms(): void
     {
+        $sitePage = \App\Core\SitePageRenderer::resolve($this->pdo, 'terms', '/terms', 'Syarat & Ketentuan - AristaJogja');
+        if ($sitePage !== null) {
+            $this->view('public/brochures/show', $sitePage);
+            return;
+        }
         $this->view('pages/terms', [
             'pageTitle' => 'Syarat & Ketentuan',
             'metaDescription' => 'Syarat dan ketentuan AristaJogja.',
@@ -81,6 +106,11 @@ $schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara K
      */
     public function disclosure(): void
     {
+        $sitePage = \App\Core\SitePageRenderer::resolve($this->pdo, 'disclosure', '/disclosure', 'Pengungkapan - AristaJogja');
+        if ($sitePage !== null) {
+            $this->view('public/brochures/show', $sitePage);
+            return;
+        }
         $this->view('pages/disclosure', [
             'pageTitle' => 'Pengungkapan Afiliasi',
             'metaDescription' => 'Pengungkapan afiliasi AristaJogja.',

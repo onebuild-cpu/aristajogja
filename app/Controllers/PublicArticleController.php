@@ -31,6 +31,7 @@ class PublicArticleController extends Controller
      */
     public function index(): void
     {
+        $articleHeaderPage = \App\Core\SitePageRenderer::resolve($this->pdo, 'artikel', '/artikel', 'Artikel & Berita Otomotif - AristaJogja');
         $articles = $this->articleModel->findAllPublished('created_at DESC');
 
         $this->view('public/articles/index', [

@@ -63,4 +63,14 @@ class PageModel extends Model
                 ORDER BY p.updated_at DESC";
         return $this->query($sql);
     }
+
+    public function findPublishedSitePage(string $slug): ?array
+    {
+        $sql = "SELECT p.*, c.name AS category_name, c.slug AS category_slug
+                FROM {$this->table} p
+                INNER JOIN categories c ON c.id = p.category_id
+                WHERE c.slug = 'site-pages' AND p.slug = ? AND p.status = 'published'
+                LIMIT 1";
+        return $this->queryOne($sql, [$slug]);
+    }
 }

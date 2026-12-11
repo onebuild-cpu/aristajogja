@@ -13,6 +13,11 @@ if (!isset($pageTitle)) {
 ?>
 <?php require_once __DIR__ . '/../../layouts/header.php'; ?>
 <?php require_once __DIR__ . '/../../layouts/navbar.php'; ?>
+<?php if (!empty($articleHeaderHtml)): ?>
+    <section class="article-custom-hero">
+        <?= $articleHeaderHtml ?>
+    </section>
+<?php endif; ?>
 
 <div class="container py-5">
 <div class="row justify-content-center">

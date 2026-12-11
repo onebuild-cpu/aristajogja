@@ -27,6 +27,11 @@ class HomeController extends Controller
      */
     public function index(): void
     {
+        $sitePage = \App\Core\SitePageRenderer::resolve($this->pdo, 'home', '/', 'AristaJogja - Dealer Resmi BYD Yogyakarta');
+        if ($sitePage !== null) {
+            $this->view('public/brochures/show', $sitePage);
+            return;
+        }
         $latestArticles = $this->articleModel->findAllPublished('created_at DESC');
         $latestArticles = array_slice($latestArticles, 0, 3);
 
