@@ -185,9 +185,10 @@ $actionUrl = $isEdit ? ($base . '/dashboard/pages/' . (int) $page['id'] . '/upda
     var feedback = document.getElementById('modalMediaFeedback');
     var bsModal = null;
 
-    // Emmet-lite tag expansion (e.g. section + Tab, div.hero + Tab) & auto-indent
-    var voidTags = {img:1, br:1, hr:1, input:1, meta:1, link:1, source:1};
-    var htmlTags = /^(section|div|header|footer|main|article|aside|nav|h[1-6]|p|span|a|ul|ol|li|table|thead|tbody|tr|th|td|button|form|input|label|select|option|textarea|img|figure|figcaption|picture|video|iframe|style|script|strong|em|small|br|hr)$/i;
+    // Emmet-lite tag expansion (block & inline semantic HTML5 tags) & auto-indent
+    var voidTags = {img:1, br:1, hr:1, input:1, meta:1, link:1, source:1, track:1, wbr:1};
+    var inlineTags = {span:1, a:1, strong:1, em:1, b:1, i:1, u:1, s:1, small:1, sub:1, sup:1, cite:1, q:1, abbr:1, code:1, kbd:1, mark:1, time:1, var:1, samp:1, dfn:1, data:1, label:1, button:1, dt:1, dd:1, li:1, th:1, td:1, figcaption:1, summary:1, option:1};
+    var htmlTags = /^(section|div|header|footer|main|article|aside|nav|h[1-6]|p|span|a|ul|ol|li|dl|dt|dd|table|thead|tbody|tfoot|tr|th|td|caption|colgroup|col|button|form|fieldset|legend|input|label|select|optgroup|option|textarea|output|progress|meter|img|figure|figcaption|picture|video|audio|source|track|iframe|canvas|svg|blockquote|pre|code|cite|q|abbr|address|details|summary|dialog|time|mark|kbd|samp|var|dfn|data|sub|sup|b|i|u|s|style|script|strong|em|small|br|hr|wbr)$/i;
 
     function emmetExpand(token) {
         var m = token.match(/^([a-zA-Z][a-zA-Z0-9]*)(#[a-zA-Z0-9_-]+)?((?:\.[a-zA-Z0-9_-]+)*)$/);
@@ -198,7 +199,13 @@ $actionUrl = $isEdit ? ($base . '/dashboard/pages/' . (int) $page['id'] . '/upda
         if (m[3]) attrs += ' class="' + m[3].slice(1).split('.').join(' ') + '"';
         if (tag === 'img') return { text: '<img src="" alt=""' + attrs + ' class="img-fluid" loading="lazy">', offset: 10 };
         if (tag === 'a') return { text: '<a href=""' + attrs + '></a>', offset: 9 };
+        if (tag === 'time') return { text: '<time datetime=""' + attrs + '></time>', offset: 16 };
+        if (tag === 'abbr') return { text: '<abbr title=""' + attrs + '></abbr>', offset: 13 };
         if (voidTags[tag]) return { text: '<' + tag + attrs + '>', offset: tag.length + attrs.length + 2 };
+        if (inlineTags[tag]) {
+            var inlineOpen = '<' + tag + attrs + '>';
+            return { text: inlineOpen + '</' + tag + '>', offset: inlineOpen.length };
+        }
         var open = '<' + tag + attrs + '>\n    ';
         var close = '\n</' + tag + '>';
         return { text: open + close, offset: open.length };
@@ -214,7 +221,7 @@ $actionUrl = $isEdit ? ($base . '/dashboard/pages/' . (int) $page['id'] . '/upda
             var before = val.substring(0, start);
             var lineStart = before.lastIndexOf('\n') + 1;
             var lineBefore = before.substring(lineStart);
-            var wordMatch = lineBefore.match(/(^|\s)([a-zA-Z][a-zA-Z0-9.#_-]*)$/);
+            var wordMatch = lineBefore.match(/(^|\s|>)([a-zA-Z][a-zA-Z0-9.#_-]*)$/);
             var indent = (lineBefore.match(/^\s*/) || [''])[0];
 
             if (wordMatch) {
@@ -244,6 +251,7 @@ $actionUrl = $isEdit ? ($base . '/dashboard/pages/' . (int) $page['id'] . '/upda
             }
         }
     });
+
     function insertAtCursor(snippet) {
         var start = textarea.selectionStart || 0;
         var end = textarea.selectionEnd || 0;
