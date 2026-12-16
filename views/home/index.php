@@ -520,7 +520,11 @@ $bydLineup = [
         });
     }
 
-    const CIRCLE_RADIUS = 6.2;
+let showroomStarted = false;
+function initShowroom() {
+    if (showroomStarted) return;
+    showroomStarted = true;
+const CIRCLE_RADIUS = 6.2;
     const FLOOR_RADIUS = 38.0;
     const CENTER_TARGET = new THREE.Vector3(0, 1.0, 0);
     const isMobile = window.innerWidth < 768;
@@ -952,7 +956,21 @@ $bydLineup = [
         controls.update();
         renderer.render(scene, camera);
     }
-    animate();
+animate();
+}
+
+const showroomEl = document.getElementById('virtual-showroom');
+if ('IntersectionObserver' in window && showroomEl) {
+    const obs = new IntersectionObserver((entries) => {
+        if (entries.some(e => e.isIntersecting)) {
+            obs.disconnect();
+            initShowroom();
+        }
+    }, { rootMargin: '300px' });
+    obs.observe(showroomEl);
+} else {
+    initShowroom();
+}
 </script>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>
