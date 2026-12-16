@@ -61,7 +61,7 @@ $bydLineup = [
         'name'           => 'BYD Atto 1',
         'tagline'        => 'Agile Urban Electric Hatchback',
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_seagull.glb',
-        'pageUrl'        => $base . '/byd/dolphin',
+        'pageUrl'        => $base . '/byd/atto-1',
         'rotationOffset' => 0,
     ],
     [
@@ -99,20 +99,38 @@ $bydLineup = [
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style nonce="<?= $nonce ?>">
-    .byd-hero-stage {
+    .arista-hero-poppins {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0c4a6e 100%);
+    }
+
+    .arista-hero-poppins h1 {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+    }
+
+    .arista-hero-poppins h2 {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 500;
+    }
+
+    /* Bottom Interactive 3D Showroom Section */
+    .byd-showroom-section {
         position: relative;
         width: 100%;
-        height: 82vh;
-        min-height: 540px;
-        max-height: 860px;
+        height: 78vh;
+        min-height: 520px;
+        max-height: 820px;
         background-color: #0f172a;
         overflow: hidden;
+        border-top: 1px solid rgba(56, 189, 248, 0.25);
     }
 
     @media (max-width: 767.98px) {
-        .byd-hero-stage {
-            height: 70vh;
-            min-height: 460px;
+        .byd-showroom-section {
+            height: 68vh;
+            min-height: 450px;
         }
     }
 
@@ -125,8 +143,7 @@ $bydLineup = [
         touch-action: pan-y;
     }
 
-    /* Centered Poppins Hero Title & Subtitle */
-    .byd-hero-headings {
+    .byd-showroom-headings {
         position: absolute;
         top: 6%;
         left: 50%;
@@ -135,29 +152,46 @@ $bydLineup = [
         text-align: center;
         pointer-events: none;
         width: 92%;
-        max-width: 960px;
+        max-width: 920px;
         font-family: 'Poppins', sans-serif;
     }
 
-    .byd-hero-headings h1 {
+    .byd-showroom-headings h2 {
         font-family: 'Poppins', sans-serif;
         font-weight: 800;
-        font-size: clamp(1.85rem, 5vw, 4.1rem);
+        font-size: clamp(1.6rem, 4vw, 3.1rem);
         letter-spacing: 0.04em;
         color: #ffffff;
-        margin: 0 0 0.25rem 0;
-        line-height: 1.1;
-        text-shadow: 0 4px 24px rgba(15, 23, 42, 0.75);
+        margin: 0 0 0.2rem 0;
+        line-height: 1.15;
+        text-shadow: 0 4px 24px rgba(15, 23, 42, 0.8);
     }
 
-    .byd-hero-headings h2 {
+    .byd-showroom-headings p {
         font-family: 'Poppins', sans-serif;
         font-weight: 500;
-        font-size: clamp(0.95rem, 1.8vw, 1.35rem);
-        letter-spacing: 0.03em;
-        color: #f1f5f9;
+        font-size: clamp(0.9rem, 1.5vw, 1.15rem);
+        color: #cbd5e1;
         margin: 0;
-        text-shadow: 0 2px 14px rgba(15, 23, 42, 0.85);
+        text-shadow: 0 2px 12px rgba(15, 23, 42, 0.85);
+    }
+
+    /* Non-blocking top-right loading pill */
+    #loader-overlay {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        z-index: 15;
+        background: rgba(15, 23, 42, 0.84);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 999px;
+        padding: 6px 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
     }
 
     /* Hover Tooltip */
@@ -181,13 +215,13 @@ $bydLineup = [
     /* Focused Car Floating Info Card */
     #focused-car-card {
         position: absolute;
-        bottom: 26px;
+        bottom: 24px;
         left: 50%;
         transform: translateX(-50%) translateY(12px);
         z-index: 8;
         opacity: 0;
         pointer-events: none;
-        background: rgba(15, 23, 42, 0.88);
+        background: rgba(15, 23, 42, 0.9);
         backdrop-filter: blur(10px);
         border: 1px solid rgba(56, 189, 248, 0.45);
         border-radius: 14px;
@@ -238,7 +272,7 @@ $bydLineup = [
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: color 0.15s ease, transform 0.12s ease;
+        transition: color 0.15s ease;
     }
     .nav-wheel-btn:hover, .nav-wheel-btn:active {
         color: #38bdf8;
@@ -266,20 +300,12 @@ $bydLineup = [
         color: #0f172a;
     }
 
-    /* Zoom + / - & Scroll Down Pill (Bottom-Right) */
-    .right-hud-controls {
+    /* Zoom + / - Controls (Bottom-Right) */
+    .zoom-pill {
         position: absolute;
         bottom: 18px;
         right: 18px;
         z-index: 9;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 8px;
-        font-family: 'Poppins', sans-serif;
-    }
-
-    .zoom-pill {
         display: flex;
         flex-direction: column;
         background: rgba(15, 23, 42, 0.78);
@@ -292,7 +318,7 @@ $bydLineup = [
 
     .zoom-pill button {
         width: 38px;
-        height: 36px;
+        height: 38px;
         background: transparent;
         border: none;
         color: #f8fafc;
@@ -312,99 +338,32 @@ $bydLineup = [
         color: #38bdf8;
     }
 
-    .scroll-down-pill {
-        background: rgba(15, 23, 42, 0.82);
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(56, 189, 248, 0.45);
-        color: #38bdf8;
-        text-decoration: none;
-        font-size: 0.76rem;
-        font-weight: 600;
-        padding: 6px 14px;
-        border-radius: 999px;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-        transition: background 0.15s ease, color 0.15s ease;
-        white-space: nowrap;
-    }
-    .scroll-down-pill:hover {
-        background: #38bdf8;
-        color: #0f172a;
-    }
-
     @media (max-width: 767.98px) {
         .nav-wheel { width: 82px; height: 82px; bottom: 14px; left: 12px; }
-        .right-hud-controls { bottom: 14px; right: 12px; }
+        .zoom-pill { bottom: 14px; right: 12px; }
         #focused-car-card { bottom: 106px; }
-    }
-
-    #loader-overlay {
-        position: absolute;
-        top: 14px;
-        right: 16px;
-        z-index: 15;
-        background: rgba(15, 23, 42, 0.82);
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        border-radius: 999px;
-        padding: 6px 14px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        pointer-events: none;
-        transition: opacity 0.4s ease;
     }
 </style>
 
-<!-- 3D BYD Virtual Showroom Hero Section -->
-<section class="byd-hero-stage" aria-label="BYD 3D Virtual Showroom">
-    <div id="loader-overlay">
-        <div class="spinner-border spinner-border-sm text-info" role="status"></div>
-        <small id="load-status" class="text-light fw-medium">Memuat unit 3D...</small>
-        <div id="load-progress" class="d-none" style="width: 0%"></div>
-    </div>
-
-    <!-- Poppins H1 & H2 Overlay -->
-    <div class="byd-hero-headings">
-        <h1>BYD ARISTA JOGJA</h1>
-        <h2>Dealer Resmi Utama BYD Jogja</h2>
-    </div>
-
-    <!-- Focused Car Action Bar (Appears when a car is clicked) -->
-    <div id="focused-car-card" aria-live="polite">
-        <div>
-            <div id="focused-car-name" class="fw-bold fs-6 text-white">BYD Seal</div>
-            <div id="focused-car-tagline" class="small text-info d-none d-sm-block">Performance Electric Fastback Sedan</div>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <a id="focused-car-link" href="#" class="btn btn-sm btn-info text-dark fw-semibold">Lihat Brosur &rarr;</a>
-            <button id="btn-unfocus-car" type="button" class="btn btn-sm btn-outline-light">Semua</button>
+<!-- Fast-Loading Hero Banner at Top -->
+<section class="arista-hero arista-hero-poppins text-white">
+    <div class="container py-5">
+        <div class="row align-items-center py-4 py-lg-5">
+            <div class="col-lg-8">
+                <span class="badge bg-info text-dark fw-semibold mb-3 px-3 py-2">SHOWROOM &amp; INFORMASI RESMI</span>
+                <h1 class="display-4 fw-bold mb-2">BYD ARISTA JOGJA</h1>
+                <h2 class="h4 text-info mb-3">Dealer Resmi Utama BYD Jogja</h2>
+                <p class="lead text-light opacity-75 mb-4">Jelajahi lini kendaraan listrik BYD, promo terbaru, artikel wawasan EV, dan layanan konsultasi langsung bersama tim ARISTA Jogja.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-info text-dark btn-lg fw-semibold" href="#virtual-showroom" id="btn-jump-showroom">Jelajahi Showroom 3D &darr;</a>
+                    <a class="btn btn-outline-light btn-lg fw-semibold" href="<?= $base ?>/artikel">Baca Artikel</a>
+                </div>
+            </div>
         </div>
     </div>
-
-    <!-- Circular Navigation Wheel (Bottom-Left) -->
-    <div class="nav-wheel" role="group" aria-label="Navigasi Kamera 3D">
-        <button type="button" id="nav-up" class="nav-wheel-btn nav-wheel-up" title="Sudut Atas">&#9650;</button>
-        <button type="button" id="nav-down" class="nav-wheel-btn nav-wheel-down" title="Sudut Bawah">&#9660;</button>
-        <button type="button" id="nav-left" class="nav-wheel-btn nav-wheel-left" title="Putar Kiri">&#9664;</button>
-        <button type="button" id="nav-right" class="nav-wheel-btn nav-wheel-right" title="Putar Kanan">&#9654;</button>
-        <button type="button" id="nav-reset" class="nav-wheel-btn nav-wheel-center" title="Reset Semua Unit">&#8962;</button>
-    </div>
-
-    <!-- Zoom + / - & Scroll Down Controls (Bottom-Right) -->
-    <div class="right-hud-controls">
-        <div class="zoom-pill" role="group" aria-label="Zoom Kamera">
-            <button type="button" id="btn-zoom-in" title="Zoom In">+</button>
-            <button type="button" id="btn-zoom-out" title="Zoom Out">&minus;</button>
-        </div>
-        <a href="#home-content" id="btn-scroll-down" class="scroll-down-pill">Scroll ke Bawah &darr;</a>
-    </div>
-
-    <div id="car-tooltip"></div>
-
-    <canvas id="showroom-canvas"></canvas>
 </section>
 
-<div id="home-content" class="row justify-content-center">
+<div class="row justify-content-center">
 <div class="col-lg-9">
 
 <section class="py-5">
@@ -496,6 +455,50 @@ $bydLineup = [
 </div>
 </div>
 
+<!-- Interactive 3D BYD Virtual Showroom near bottom (above footer) -->
+<section id="virtual-showroom" class="byd-showroom-section" aria-label="BYD 3D Virtual Showroom">
+    <div id="loader-overlay">
+        <div class="spinner-border spinner-border-sm text-info" role="status"></div>
+        <small id="load-status" class="text-light fw-medium">Memuat unit 3D...</small>
+    </div>
+
+    <div class="byd-showroom-headings">
+        <h2>BYD 3D VIRTUAL SHOWROOM</h2>
+        <p>Klik unit mobil untuk melihat detail &amp; spesifikasi lengkap</p>
+    </div>
+
+    <!-- Focused Car Action Bar -->
+    <div id="focused-car-card" aria-live="polite">
+        <div>
+            <div id="focused-car-name" class="fw-bold fs-6 text-white">BYD Seal</div>
+            <div id="focused-car-tagline" class="small text-info d-none d-sm-block">Performance Electric Fastback Sedan</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a id="focused-car-link" href="#" class="btn btn-sm btn-info text-dark fw-semibold">Lihat Brosur &rarr;</a>
+            <button id="btn-unfocus-car" type="button" class="btn btn-sm btn-outline-light">Semua</button>
+        </div>
+    </div>
+
+    <!-- Circular Navigation Wheel (Bottom-Left) -->
+    <div class="nav-wheel" role="group" aria-label="Navigasi Kamera 3D">
+        <button type="button" id="nav-up" class="nav-wheel-btn nav-wheel-up" title="Sudut Atas">&#9650;</button>
+        <button type="button" id="nav-down" class="nav-wheel-btn nav-wheel-down" title="Sudut Bawah">&#9660;</button>
+        <button type="button" id="nav-left" class="nav-wheel-btn nav-wheel-left" title="Putar Kiri">&#9664;</button>
+        <button type="button" id="nav-right" class="nav-wheel-btn nav-wheel-right" title="Putar Kanan">&#9654;</button>
+        <button type="button" id="nav-reset" class="nav-wheel-btn nav-wheel-center" title="Reset Semua Unit">&#8962;</button>
+    </div>
+
+    <!-- Zoom + / - Controls (Bottom-Right) -->
+    <div class="zoom-pill" role="group" aria-label="Zoom Kamera">
+        <button type="button" id="btn-zoom-in" title="Zoom In">+</button>
+        <button type="button" id="btn-zoom-out" title="Zoom Out">&minus;</button>
+    </div>
+
+    <div id="car-tooltip"></div>
+
+    <canvas id="showroom-canvas"></canvas>
+</section>
+
 <script type="module" nonce="<?= $nonce ?>">
     import * as THREE from '<?= $base ?>/assets/js/three/three.module.js';
     import { OrbitControls } from '<?= $base ?>/assets/js/three/addons/controls/OrbitControls.js';
@@ -507,6 +510,15 @@ $bydLineup = [
     const BYD_LINEUP = <?= json_encode($bydLineup, JSON_UNESCAPED_SLASHES) ?>;
     const BASE_PATH = <?= json_encode($base, JSON_UNESCAPED_SLASHES) ?>;
     const HDRI_URL = `${BASE_PATH}/uploads/media/university_workshop_1k.hdr`;
+
+    // Smooth scroll from top hero button down to 3D showroom
+    const jumpBtn = document.getElementById('btn-jump-showroom');
+    if (jumpBtn) {
+        jumpBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('virtual-showroom').scrollIntoView({ behavior: 'smooth' });
+        });
+    }
 
     const CIRCLE_RADIUS = 6.2;
     const FLOOR_RADIUS = 38.0;
@@ -523,15 +535,14 @@ $bydLineup = [
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.68;
     renderer.shadowMap.enabled = false;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x1e293b, 0.015);
+    scene.fog = new THREE.FogExp2(0x0f172a, 0.015);
 
     const camera = new THREE.PerspectiveCamera(45, stage.clientWidth / stage.clientHeight, 0.1, 120);
     camera.position.copy(DEFAULT_CAM_POS);
 
-    // Load 4K Workshop HDRI for realistic automotive paint & glass reflections
+    // Load 1K Workshop HDRI for realistic reflections
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     pmremGenerator.compileEquirectangularShader();
 
@@ -555,26 +566,19 @@ $bydLineup = [
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 0.75);
     keyLight.position.set(8, 16, 10);
-    keyLight.castShadow = false;
-    keyLight.shadow.mapSize.set(2048, 2048);
-    keyLight.shadow.bias = -0.0004;
-    const d = 14;
-    keyLight.shadow.camera.left = -d;
-    keyLight.shadow.camera.right = d;
-    keyLight.shadow.camera.top = d;
-    keyLight.shadow.camera.bottom = -d;
     scene.add(keyLight);
-
 
     // Sleek Reflective Showroom Turntable Floor
     const floorMesh = new THREE.Mesh(
         new THREE.CircleGeometry(FLOOR_RADIUS, 72),
         new THREE.MeshStandardMaterial({
-            color: 0x0f172a, roughness: 0.28, metalness: 0.35, envMapIntensity: 0.55
+            color: 0x0f172a,
+            roughness: 0.28,
+            metalness: 0.35,
+            envMapIntensity: 0.55
         })
     );
     floorMesh.rotation.x = -Math.PI / 2;
-    floorMesh.receiveShadow = true;
     scene.add(floorMesh);
 
     const ringMesh = new THREE.Mesh(
@@ -592,8 +596,8 @@ $bydLineup = [
         c.height = 256;
         const g = c.getContext('2d');
         const grad = g.createRadialGradient(128, 128, 18, 128, 128, 124);
-        grad.addColorStop(0.0, 'rgba(2, 6, 23, 0.78)');
-        grad.addColorStop(0.55, 'rgba(2, 6, 23, 0.38)');
+        grad.addColorStop(0.0, 'rgba(2, 6, 23, 0.82)');
+        grad.addColorStop(0.55, 'rgba(2, 6, 23, 0.40)');
         grad.addColorStop(1.0, 'rgba(2, 6, 23, 0.0)');
         g.fillStyle = grad;
         g.fillRect(0, 0, 256, 256);
@@ -670,9 +674,7 @@ $bydLineup = [
         isTransitioning = false;
     });
 
-    // =========================================================================
-    // NAVIGATION WHEEL & ZOOM BUTTON HANDLERS (Orbit, Tilt, Zoom, Reset)
-    // =========================================================================
+    // Navigation Wheel & Zoom Button Handlers
     const sphericalOffset = new THREE.Spherical();
     let activeHoldTimer = null;
 
@@ -745,12 +747,6 @@ $bydLineup = [
         }
     }, { passive: true });
 
-    // Smooth scroll button
-    document.getElementById('btn-scroll-down').addEventListener('click', (e) => {
-        e.preventDefault();
-        document.getElementById('home-content').scrollIntoView({ behavior: 'smooth' });
-    });
-
     // Desktop Wheel Guard: normal scroll scrolls the page; Ctrl + Scroll zooms the 3D showroom
     renderer.domElement.addEventListener('wheel', (e) => {
         if (!e.ctrlKey && !e.metaKey) {
@@ -787,7 +783,7 @@ $bydLineup = [
         }
     }, { passive: true });
 
-    // Load GLB Models, Upgrade PBR Materials & Add Contact Shadows
+    // Stream GLB Models into Scene
     const clickableCarRoots = [];
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath(`${BASE_PATH}/assets/js/three/addons/libs/draco/`);
@@ -797,24 +793,18 @@ $bydLineup = [
 
     let loadedCount = 0;
     const totalModels = BYD_LINEUP.length;
-    const progressBar = document.getElementById('load-progress');
     const loadStatus = document.getElementById('load-status');
     const loaderOverlay = document.getElementById('loader-overlay');
 
-    function finishLoadingOverlay() {
-        if (!loaderOverlay) return;
-        setTimeout(() => {
-            loaderOverlay.style.opacity = '0';
-            setTimeout(() => loaderOverlay.remove(), 400);
-        }, 250);
-    }
-
     function markModelDone() {
         loadedCount++;
-        const pct = Math.round((loadedCount / totalModels) * 100);
-        progressBar.style.width = `${pct}%`;
-        loadStatus.textContent = `Memuat unit (${loadedCount}/${totalModels})...`;
-        if (loadedCount >= totalModels) finishLoadingOverlay();
+        if (loadStatus) {
+            loadStatus.textContent = `Memuat unit (${loadedCount}/${totalModels})...`;
+        }
+        if (loadedCount >= totalModels && loaderOverlay) {
+            loaderOverlay.style.opacity = '0';
+            setTimeout(() => loaderOverlay.remove(), 400);
+        }
     }
 
     BYD_LINEUP.forEach((item, index) => {
@@ -857,10 +847,7 @@ $bydLineup = [
 
                 carWrapper.traverse((child) => {
                     if (child.isMesh && child !== shadowPlane) {
-                        child.castShadow = true;
-                        child.receiveShadow = true;
                         child.userData.carRoot = carWrapper;
-
                         if (child.material) {
                             const mats = Array.isArray(child.material) ? child.material : [child.material];
                             mats.forEach((m) => {
@@ -890,7 +877,7 @@ $bydLineup = [
         );
     });
 
-    // Raycasting Hover & Single-Click Camera Focus (Anti-Drag)
+    // Raycasting Hover & Single-Click Camera Focus
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const tooltip = document.getElementById('car-tooltip');
