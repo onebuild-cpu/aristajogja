@@ -339,13 +339,18 @@ $bydLineup = [
 
     #loader-overlay {
         position: absolute;
-        inset: 0;
+        top: 14px;
+        right: 16px;
         z-index: 15;
-        background: #0f172a;
+        background: rgba(15, 23, 42, 0.82);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 999px;
+        padding: 6px 14px;
         display: flex;
-        flex-direction: column;
         align-items: center;
-        justify-content: center;
+        gap: 8px;
+        pointer-events: none;
         transition: opacity 0.4s ease;
     }
 </style>
@@ -353,11 +358,9 @@ $bydLineup = [
 <!-- 3D BYD Virtual Showroom Hero Section -->
 <section class="byd-hero-stage" aria-label="BYD 3D Virtual Showroom">
     <div id="loader-overlay">
-        <div class="text-white fw-semibold mb-2">Memuat Showroom 3D BYD ARISTA Jogja...</div>
-        <div class="progress w-50" style="max-width: 320px; height: 6px; background: #1e293b;">
-            <div id="load-progress" class="progress-bar bg-info" role="progressbar" style="width: 0%"></div>
-        </div>
-        <small id="load-status" class="text-secondary mt-2">Menyiapkan HDRI studio...</small>
+        <div class="spinner-border spinner-border-sm text-info" role="status"></div>
+        <small id="load-status" class="text-light fw-medium">Memuat unit 3D...</small>
+        <div id="load-progress" class="d-none" style="width: 0%"></div>
     </div>
 
     <!-- Poppins H1 & H2 Overlay -->
@@ -503,7 +506,7 @@ $bydLineup = [
 
     const BYD_LINEUP = <?= json_encode($bydLineup, JSON_UNESCAPED_SLASHES) ?>;
     const BASE_PATH = <?= json_encode($base, JSON_UNESCAPED_SLASHES) ?>;
-    const HDRI_URL = `${BASE_PATH}/uploads/media/university_workshop_4k.hdr`;
+    const HDRI_URL = `${BASE_PATH}/uploads/media/university_workshop_1k.hdr`;
 
     const CIRCLE_RADIUS = 6.2;
     const FLOOR_RADIUS = 38.0;

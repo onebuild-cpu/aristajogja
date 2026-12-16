@@ -71,3 +71,13 @@ Options -Indexes -FollowSymLinks +SymLinksIfOwnerMatch
         Deny from all
     </IfModule>
 </FilesMatch>
+# Compress & Cache 3D Showroom assets (.glb, .hdr, .wasm, .js)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE model/gltf-binary model/gltf+json application/octet-stream image/vnd.radiance
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(glb|gltf|hdr|wasm|js)$">
+        Header set Cache-Control "public, max-age=2592000, immutable"
+    </FilesMatch>
+</IfModule>
