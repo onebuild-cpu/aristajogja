@@ -86,5 +86,259 @@
     <?php /* Admin-authored footer snippet from seo_meta, printed raw on purpose. */ ?>
     <?= $customFooterOutput ?>
     <?php endif; ?>
+<?php
+$floatNonce = isset($GLOBALS['csp_nonce']) && $GLOBALS['csp_nonce'] !== '' ? ' nonce="' . htmlspecialchars((string) $GLOBALS['csp_nonce'], ENT_QUOTES, 'UTF-8') . '"' : '';
+?>
+<style<?= $floatNonce ?> id="arista-floating-chat-style">
+  .arista-float-wrap {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1050;
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  }
+
+  .arista-float-menu {
+    position: absolute;
+    right: 0;
+    bottom: 68px;
+    width: 248px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px;
+    padding: 10px;
+    box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45);
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .arista-float-wrap.open .arista-float-menu {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .arista-float-header {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    padding: 4px 8px 8px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    margin-bottom: 6px;
+  }
+
+  .arista-float-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: #f8fafc;
+    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .arista-float-item:hover {
+    background: rgba(56, 189, 248, 0.14);
+    color: #ffffff;
+  }
+
+  .arista-float-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    color: #ffffff;
+  }
+
+  .arista-badge-wa { background: #16a34a; }
+  .arista-badge-dc { background: #5865f2; }
+  .arista-badge-cm { background: #0284c7; }
+
+  .arista-float-title {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .arista-float-sub {
+    display: block;
+    font-size: 0.72rem;
+    color: #cbd5e1;
+    line-height: 1.25;
+  }
+
+  .arista-float-main-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #16a34a 0%, #0ea5e9 100%);
+    color: #ffffff;
+    font-size: 1.45rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 26px rgba(14, 165, 233, 0.35);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .arista-float-main-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(14, 165, 233, 0.48);
+  }
+
+  .arista-quickchat-box {
+    display: none;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+  }
+
+  .arista-quickchat-box.active {
+    display: block;
+  }
+
+  .arista-quickchat-box input,
+  .arista-quickchat-box textarea {
+    width: 100%;
+    font-size: 0.78rem;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+
+  .arista-quickchat-send {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    background: #0ea5e9;
+    color: #0f172a;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 575.98px) {
+    .arista-float-wrap {
+      right: 14px;
+      bottom: 14px;
+    }
+    .arista-float-main-btn {
+      width: 52px;
+      height: 52px;
+      font-size: 1.35rem;
+    }
+  }
+</style>
+
+<div class="arista-float-wrap" id="aristaFloatingChat" aria-label="Menu Kontak Cepat">
+  <div class="arista-float-menu" id="aristaFloatingMenu" role="menu">
+    <div class="arista-float-header">Hubungi Sales BYD Arista Jogja</div>
+
+    <a class="arista-float-item" href="https://wa.me/6285190879939?text=Halo%20Mbak%20Ayu%2C%20saya%20ingin%20konsultasi%20unit%20BYD%20Arista%20Jogja." target="_blank" rel="noopener noreferrer" role="menuitem">
+      <span class="arista-float-badge arista-badge-wa"><i class="bi bi-whatsapp"></i></span>
+      <span>
+        <span class="arista-float-title">WhatsApp</span>
+        <span class="arista-float-sub">Mbak Ayu &bull; 0851-9087-9939</span>
+      </span>
+    </a>
+
+    <a class="arista-float-item" href="https://discord.com/users/aristajogja" target="_blank" rel="noopener noreferrer" role="menuitem">
+      <span class="arista-float-badge arista-badge-dc"><i class="bi bi-discord"></i></span>
+      <span>
+        <span class="arista-float-title">Discord</span>
+        <span class="arista-float-sub">Komunitas &amp; diskusi EV</span>
+      </span>
+    </a>
+
+    <button type="button" class="arista-float-item" id="aristaOpenQuickChat" role="menuitem">
+      <span class="arista-float-badge arista-badge-cm"><i class="bi bi-chat-dots-fill"></i></span>
+      <span>
+        <span class="arista-float-title">Chat with Me</span>
+        <span class="arista-float-sub">Kirim pesan cepat ke WA</span>
+      </span>
+    </button>
+
+    <form class="arista-quickchat-box" id="aristaQuickChatForm">
+      <input type="text" id="aristaChatName" placeholder="Nama Anda (opsional)">
+      <textarea id="aristaChatMsg" rows="2" placeholder="Tulis pertanyaan unit / test drive..." required></textarea>
+      <button type="submit" class="arista-quickchat-send">Kirim via WhatsApp</button>
+    </form>
+  </div>
+
+  <button type="button" class="arista-float-main-btn" id="aristaFloatingToggle" aria-expanded="false" aria-controls="aristaFloatingMenu" title="Buka Menu Chat">
+    <i class="bi bi-whatsapp" id="aristaFloatingIcon"></i>
+  </button>
+</div>
+
+<script<?= $floatNonce ?> id="arista-floating-chat-script">
+(function () {
+  const wrap = document.getElementById('aristaFloatingChat');
+  const toggleBtn = document.getElementById('aristaFloatingToggle');
+  const iconEl = document.getElementById('aristaFloatingIcon');
+  const quickBtn = document.getElementById('aristaOpenQuickChat');
+  const quickBox = document.getElementById('aristaQuickChatForm');
+  const nameInput = document.getElementById('aristaChatName');
+  const msgInput = document.getElementById('aristaChatMsg');
+
+  if (!wrap || !toggleBtn) return;
+
+  function setMenuState(isOpen) {
+    wrap.classList.toggle('open', isOpen);
+    toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (iconEl) {
+      iconEl.className = isOpen ? 'bi bi-x-lg' : 'bi bi-whatsapp';
+    }
+  }
+
+  toggleBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setMenuState(!wrap.classList.contains('open'));
+  });
+
+  if (quickBtn && quickBox) {
+    quickBtn.addEventListener('click', function () {
+      quickBox.classList.toggle('active');
+      if (quickBox.classList.contains('active') && msgInput) {
+        msgInput.focus();
+      }
+    });
+  }
+
+  if (quickBox) {
+    quickBox.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const sender = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : 'Pengunjung Website';
+      const note = (msgInput && msgInput.value.trim()) ? msgInput.value.trim() : 'Halo Mbak Ayu, saya ingin tanya info unit BYD Arista Jogja.';
+      const text = encodeURIComponent(`Halo Mbak Ayu, saya ${sender}. ${note}`);
+      window.open(`https://wa.me/6285190879939?text=${text}`, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    if (wrap.classList.contains('open') && !wrap.contains(e.target)) {
+      setMenuState(false);
+    }
+  });
+})();
+</script>
 </body>
 </html>
