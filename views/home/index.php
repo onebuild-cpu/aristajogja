@@ -58,7 +58,7 @@ $bydLineup = [
         'rotationOffset' => 0,
     ],
     [
-        'name'           => 'BYD Dolphin',
+        'name'           => 'BYD Atto 1',
         'tagline'        => 'Agile Urban Electric Hatchback',
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_seagull.glb',
         'pageUrl'        => $base . '/byd/dolphin',
