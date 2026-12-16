@@ -19,7 +19,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-4 mb-4">
-                    <p class="h5 fw-bold mb-2"><span class="brand-arista">Arista</span><span class="brand-jogja">Jogja</span></p>
+                    <p class="h5 fw-bold mb-2"><span class="brand-arista">BYD-Arista</span><span class="brand-jogja">|Jogja</span></p>
                     <p class="small text-info fw-semibold mb-2">Dealer Resmi BYD Arista Yogyakarta</p>
                     <p class="small text-light opacity-75 mb-3">
                         Jl. Magelang Km. 5,5, Kutu Tegal, Sinduadi, Kec. Mlati,<br>
