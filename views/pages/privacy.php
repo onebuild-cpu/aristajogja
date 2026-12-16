@@ -8,10 +8,10 @@ if (isset($GLOBALS['csp_nonce'])) {
     $nonce = $GLOBALS['csp_nonce'];
 }
 if (!isset($pageTitle)) {
-    $pageTitle = 'Kebijakan Privasi';
+    $pageTitle = 'Kebijakan Privasi - BYD Arista Jogja';
 }
 if (!isset($metaDescription)) {
-    $metaDescription = '';
+    $metaDescription = 'Kebijakan privasi pengelolaan data pengunjung dan calon pelanggan di situs resmi BYD Arista Jogja (AristaJogja.com).';
 }
 ?>
 <?php require_once __DIR__ . '/../layouts/header.php'; ?>
@@ -20,34 +20,29 @@ if (!isset($metaDescription)) {
 <div class="container py-5">
     <div class="row justify-content-center">
     <div class="col-lg-9">
-    <h1 class="fw-bold mb-4">Kebijakan Privasi</h1>
+        <h1 class="fw-bold mb-4">Kebijakan Privasi</h1>
 
-    <hr>
+        <hr>
 
-    <h2 class="h4 mt-4">Pendahuluan</h2>
-    <p>AristaJogja menghormati privasi Anda. Kebijakan ini menjelaskan bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi Anda saat Anda menggunakan situs kami.</p>
+        <h2 class="h4 mt-4">Pendahuluan</h2>
+        <p><strong>AristaJogja.com</strong> (BYD Arista Jogja) menghormati dan melindungi privasi setiap pengunjung. Kebijakan ini menjelaskan bagaimana informasi dikumpulkan dan digunakan saat Anda mengakses situs maupun menghubungi konsultan penjualan kami.</p>
 
-    <h2 class="h4 mt-4">Informasi yang Kami Kumpulkan</h2>
-    <p>Kami dapat mengumpulkan informasi non-pribadi seperti jenis browser, halaman yang dikunjungi, dan waktu kunjungan. Jika Anda mendaftar akun, kami mengumpulkan alamat email, nomor WhatsApp, dan nama pengguna Anda.</p>
+        <h2 class="h4 mt-4">Informasi yang Kami Kumpulkan</h2>
+        <p>Kami dapat mengumpulkan informasi teknis non-pribadi seperti jenis browser, halaman yang dikunjungi, dan waktu kunjungan. Apabila Anda menghubungi kami untuk permintaan brosur, simulasi kredit, atau jadwal test drive, kami hanya menggunakan data yang Anda berikan secara sukarela (seperti nama, nomor WhatsApp, dan tipe unit BYD yang diminati).</p>
 
-    <h2 class="h4 mt-4">Penggunaan Cookie</h2>
-    <p>Kami menggunakan cookie untuk memahami preferensi Anda dan menampilkan iklan yang relevan (melalui pihak ketiga seperti Google AdSense/Analytics).</p>
+        <h2 class="h4 mt-4">Tujuan Penggunaan Data</h2>
+        <p>Data yang Anda kirimkan digunakan semata-mata untuk menindaklanjuti permintaan informasi produk BYD, penjadwalan test drive, penghitungan simulasi pembiayaan, serta layanan purna jual resmi di BYD Arista Jogja. Kami tidak menjual atau menyewakan data pribadi Anda kepada pihak ketiga di luar kepentingan administrasi pemesanan resmi.</p>
 
-    <h2 class="h4 mt-4">Personalisasi Iklan dan Remarketing (Google Ads dan Meta Ads)</h2>
-    <p>Dengan bergabung di AristaJogja atau mengaktifkan opsi di halaman Profil Saya, Anda mengizinkan kami mengubah alamat email dan nomor telepon/WhatsApp Anda menjadi kode hash SHA-256 (terenkripsi), lalu mengunggahnya ke Google Ads (Customer Match) dan Meta Ads (Custom Audiences) untuk menampilkan promo dan rekomendasi AristaJogja yang lebih relevan kepada Anda.</p>
-    <p>Kami tidak mengirim email atau nomor telepon Anda dalam bentuk asli. Namun, kode hash tetap dapat dicocokkan oleh Google dan Meta dengan akun pengguna mereka, sehingga data ini tetap dianggap sebagai data pribadi. Pemrosesan oleh Google dan Meta tunduk pada kebijakan privasi masing-masing platform.</p>
-    <p>Pengaturan ini bersifat opsional dan tidak memengaruhi akses Anda ke situs. Anda dapat menonaktifkan atau mencabutnya kapan saja melalui halaman Profil Saya. Setelah dinonaktifkan, data Anda tidak lagi disertakan dalam unggahan berikutnya. Untuk meminta penghapusan dari daftar audiens yang sudah diunggah, hubungi kami melalui kontak di bawah. Pemrosesan ini kami lakukan sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.</p>
+        <h2 class="h4 mt-4">Cookie &amp; Analitik Situs</h2>
+        <p>Situs ini dapat menggunakan cookie dan layanan analitik standar (seperti Google Analytics) untuk memahami minat pembaca terhadap unit dan artikel kendaraan listrik BYD.</p>
 
-    <h2 class="h4 mt-4">Tautan Pihak Ketiga</h2>
-    <p>Situs kami dapat mengandung tautan ke situs pihak ketiga. Jika Anda mengklik tautan tersebut, pihak ketiga mungkin akan melacak kunjungan Anda sesuai dengan kebijakan privasi mereka sendiri.</p>
+        <h2 class="h4 mt-4">Tautan Pihak Ketiga</h2>
+        <p>Situs ini menyediakan tautan langsung menuju layanan WhatsApp, Google Maps, dan media sosial resmi. Penggunaan layanan eksternal tersebut tunduk pada kebijakan privasi masing-masing platform.</p>
 
-    <h2 class="h4 mt-4">Keamanan Data</h2>
-    <p>Kami menggunakan langkah-langkah keamanan standar industri untuk melindungi data Anda, namun tidak ada metode transmisi internet yang 100% aman.</p>
-
-    <h2 class="h4 mt-4">Hubungi Kami</h2>
-    <p>Jika ada pertanyaan, hubungi kami di halo@aristajogja.com.</p>
-</div>
-</div>
+        <h2 class="h4 mt-4">Hubungi Kami</h2>
+        <p>Untuk pertanyaan terkait privasi atau pembaruan data komunikasi Anda, silakan hubungi Mbak Ayu melalui WhatsApp di <strong>0851-9087-9939</strong> atau email ke <strong>halo@aristajogja.com</strong>.</p>
+    </div>
+    </div>
 </div>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>

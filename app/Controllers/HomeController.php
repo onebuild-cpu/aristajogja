@@ -27,7 +27,7 @@ class HomeController extends Controller
      */
     public function index(): void
     {
-        $sitePage = \App\Core\SitePageRenderer::resolve($this->pdo, 'home', '/', 'AristaJogja - Dealer Resmi BYD Yogyakarta');
+        $sitePage = \App\Core\SitePageRenderer::resolve($this->pdo, 'home', '/', 'BYD Arista Jogja - Dealer Resmi BYD Yogyakarta | Mbak Ayu');
         if ($sitePage !== null) {
             $this->view('public/brochures/show', $sitePage);
             return;
@@ -36,8 +36,8 @@ class HomeController extends Controller
         $latestArticles = array_slice($latestArticles, 0, 3);
 
         $this->view('home/index', [
-            'pageTitle' => 'AristaJogja',
-            'metaDescription' => 'AristaJogja - wadah informasi, artikel, dan layanan digital untuk kebutuhan Anda.',
+            'pageTitle' => 'BYD Arista Jogja - Dealer Resmi BYD Yogyakarta | Sales Mbak Ayu',
+            'metaDescription' => 'Dealer resmi BYD Arista Jogja (Jl. Magelang Km. 5,5, Sleman, Yogyakarta). Info harga OTR Jogja, promo terbaru, kredit, brosur, dan test drive BYD bersama Mbak Ayu (0851-9087-9939).',
             'seo' => null,
             'canonicalUrl' => Seo::absoluteUrl('/'),
             'ogImage' => '',

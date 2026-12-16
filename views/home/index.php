@@ -49,6 +49,7 @@ $bydLineup = [
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_seal.glb',
         'pageUrl'        => $base . '/byd/seal',
         'rotationOffset' => 0,
+        'targetLength'   => 4.800,
     ],
     [
         'name'           => 'BYD Atto 3',
@@ -56,6 +57,7 @@ $bydLineup = [
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_atto_3.glb',
         'pageUrl'        => $base . '/byd/atto-3',
         'rotationOffset' => 0,
+        'targetLength'   => 4.450,
     ],
     [
         'name'           => 'BYD Atto 1',
@@ -63,6 +65,7 @@ $bydLineup = [
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_seagull.glb',
         'pageUrl'        => $base . '/byd/atto-1',
         'rotationOffset' => 0,
+        'targetLength'   => 3.550,
     ],
     [
         'name'           => 'BYD M6',
@@ -70,6 +73,7 @@ $bydLineup = [
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_m6.glb',
         'pageUrl'        => $base . '/byd/m6',
         'rotationOffset' => 0,
+        'targetLength'   => 4.850,
     ],
     [
         'name'           => 'BYD Sealion 7',
@@ -77,6 +81,7 @@ $bydLineup = [
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_sealion_7.glb',
         'pageUrl'        => $base . '/byd/sealion-7',
         'rotationOffset' => 0,
+        'targetLength'   => 5.000,
     ],
     [
         'name'           => 'BYD Denza D9',
@@ -84,6 +89,7 @@ $bydLineup = [
         'modelUrl'       => $base . '/assets/models/byd/denza_d9.glb',
         'pageUrl'        => $base . '/byd/denza-d9',
         'rotationOffset' => 3.14159265,
+        'targetLength'   => 5.550,
     ],
 ];
 ?>
@@ -338,10 +344,22 @@ $bydLineup = [
         color: #38bdf8;
     }
 
+    .byd-showroom-headings,
+    .nav-wheel,
+    .zoom-pill {
+        transition: opacity 0.45s ease, transform 0.35s ease;
+    }
+
+    .hud-idle-hidden {
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+
     @media (max-width: 767.98px) {
-        .nav-wheel { width: 82px; height: 82px; bottom: 14px; left: 12px; }
-        .zoom-pill { bottom: 14px; right: 12px; }
-        #focused-car-card { bottom: 106px; }
+        .nav-wheel { width: 76px; height: 76px; bottom: 12px; left: 10px; }
+        .zoom-pill { bottom: 12px; right: 10px; }
+        .zoom-pill button { width: 34px; height: 34px; }
+        #focused-car-card { bottom: 96px; padding: 8px 12px; gap: 10px; }
     }
 </style>
 
@@ -517,11 +535,11 @@ $bydLineup = [
         if (showroomStarted) return;
         showroomStarted = true;
 
-        const CIRCLE_RADIUS = 6.2;
+        const CIRCLE_RADIUS = 5.6;
         const FLOOR_RADIUS = 38.0;
         const CENTER_TARGET = new THREE.Vector3(0, 1.0, 0);
         const isMobile = window.innerWidth < 768;
-        const DEFAULT_CAM_POS = isMobile ? new THREE.Vector3(0, 6.2, 19.5) : new THREE.Vector3(0, 5.2, 16.0);
+        const DEFAULT_CAM_POS = isMobile ? new THREE.Vector3(0, 7.2, 22.5) : new THREE.Vector3(0, 6.0, 18.5);
 
         const canvas = document.getElementById('showroom-canvas');
         const stage = canvas.parentElement;
@@ -536,7 +554,7 @@ $bydLineup = [
         const scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x0f172a, 0.015);
 
-        const camera = new THREE.PerspectiveCamera(45, stage.clientWidth / stage.clientHeight, 0.1, 120);
+        const camera = new THREE.PerspectiveCamera(36, stage.clientWidth / stage.clientHeight, 0.1, 120);
         camera.position.copy(DEFAULT_CAM_POS);
 
         const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -551,7 +569,7 @@ $bydLineup = [
                 scene.background = hdrTexture;
                 scene.backgroundBlurriness = 0.42;
                 scene.backgroundIntensity = 0.28;
-                scene.environmentIntensity = 0.75;
+                scene.environmentIntensity = 0.58;
                 pmremGenerator.dispose();
             },
             undefined,
@@ -560,6 +578,8 @@ $bydLineup = [
             }
         );
 
+        const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 0.32);
+        scene.add(hemiLight);
         const keyLight = new THREE.DirectionalLight(0xffffff, 0.75);
         keyLight.position.set(8, 16, 10);
         scene.add(keyLight);
@@ -623,6 +643,35 @@ $bydLineup = [
         const desiredCamPos = DEFAULT_CAM_POS.clone();
 
         const focusedCard = document.getElementById('focused-car-card');
+        const showroomHeadings = stage.querySelector('.byd-showroom-headings');
+        const navWheelEl = stage.querySelector('.nav-wheel');
+        const zoomPillEl = stage.querySelector('.zoom-pill');
+        let hudIdleTimer = null;
+
+        function hideShowroomHud() {
+            if (showroomHeadings) showroomHeadings.classList.add('hud-idle-hidden');
+            if (navWheelEl) navWheelEl.classList.add('hud-idle-hidden');
+            if (zoomPillEl) zoomPillEl.classList.add('hud-idle-hidden');
+            if (focusedCard && focusedCard.classList.contains('active')) {
+                focusedCard.classList.add('hud-idle-hidden');
+            }
+        }
+
+        function wakeShowroomHud() {
+            if (showroomHeadings) showroomHeadings.classList.remove('hud-idle-hidden');
+            if (navWheelEl) navWheelEl.classList.remove('hud-idle-hidden');
+            if (zoomPillEl) zoomPillEl.classList.remove('hud-idle-hidden');
+            if (focusedCard && focusedCard.classList.contains('active')) {
+                focusedCard.classList.remove('hud-idle-hidden');
+            }
+            clearTimeout(hudIdleTimer);
+            hudIdleTimer = setTimeout(hideShowroomHud, 3000);
+        }
+
+        ['pointerdown', 'touchstart', 'wheel'].forEach((evtName) => {
+            stage.addEventListener(evtName, wakeShowroomHud, { passive: true });
+        });
+        hudIdleTimer = setTimeout(hideShowroomHud, 3000);
         const focusedNameEl = document.getElementById('focused-car-name');
         const focusedTaglineEl = document.getElementById('focused-car-tagline');
         const focusedLinkEl = document.getElementById('focused-car-link');
@@ -647,6 +696,7 @@ $bydLineup = [
             focusedTaglineEl.textContent = carWrapper.userData.tagline || '';
             focusedLinkEl.href = carWrapper.userData.pageUrl;
             focusedCard.classList.add('active');
+            wakeShowroomHud();
         }
 
         function resetCameraView() {
@@ -660,6 +710,7 @@ $bydLineup = [
             isTransitioning = true;
 
             focusedCard.classList.remove('active');
+            wakeShowroomHud();
         }
 
         controls.addEventListener('start', () => {
@@ -800,13 +851,30 @@ $bydLineup = [
                 (gltf) => {
                     const rawModel = gltf.scene;
 
-                    const box = new THREE.Box3().setFromObject(rawModel);
+                    rawModel.updateMatrixWorld(true);
+                    const box = new THREE.Box3();
+                    rawModel.traverse((node) => {
+                        if (node.isMesh && node.geometry) {
+                            node.geometry.computeBoundingBox();
+                            const meshBox = node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld);
+                            box.union(meshBox);
+                        }
+                    });
+                    if (box.isEmpty()) box.setFromObject(rawModel);
                     const size = box.getSize(new THREE.Vector3());
                     const maxDim = Math.max(size.x, size.y, size.z);
                     if (maxDim > 0) {
-                        rawModel.scale.setScalar(4.6 / maxDim);
+                        rawModel.scale.setScalar((item.targetLength || 4.6) / maxDim);
                     }
-                    const scaledBox = new THREE.Box3().setFromObject(rawModel);
+                    rawModel.updateMatrixWorld(true);
+                    const scaledBox = new THREE.Box3();
+                    rawModel.traverse((node) => {
+                        if (node.isMesh && node.geometry) {
+                            const meshBox = node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld);
+                            scaledBox.union(meshBox);
+                        }
+                    });
+                    if (scaledBox.isEmpty()) scaledBox.setFromObject(rawModel);
                     const center = scaledBox.getCenter(new THREE.Vector3());
                     const scaledSize = scaledBox.getSize(new THREE.Vector3());
                     rawModel.position.set(-center.x, -scaledBox.min.y, -center.z);
@@ -832,18 +900,48 @@ $bydLineup = [
                     shadowPlane.position.y = 0.008;
                     carWrapper.add(shadowPlane);
 
+                    const roofMinY = scaledSize.y * 0.84;
+
                     carWrapper.traverse((child) => {
                         if (child.isMesh && child !== shadowPlane) {
                             child.userData.carRoot = carWrapper;
+                            child.geometry.computeBoundingBox();
+                            const mBox = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
+                            const mCenter = mBox.getCenter(new THREE.Vector3());
+                            const mSize = mBox.getSize(new THREE.Vector3());
+
+                            // Hanya panel datar di puncak atap (bukan kaca samping atau kaca depan yang miring tinggi)
+                            const isFlatRoofPiece = mCenter.y >= roofMinY && mSize.y < scaledSize.y * 0.14;
+
                             if (child.material) {
                                 const mats = Array.isArray(child.material) ? child.material : [child.material];
-                                mats.forEach((m) => {
-                                    m.envMapIntensity = 0.85;
+                                const updatedMats = mats.map((m) => {
+                                    const matName = (m.name || '').toLowerCase();
+                                    const isGlass = m.transparent || (m.opacity !== undefined && m.opacity < 0.95) ||
+                                                    /glass|window|sunroof|roof_glass/.test(matName);
+                                    const isSunroof = /sunroof|moonroof|roof_glass/.test(matName) || (isGlass && isFlatRoofPiece);
+
+                                    if (isSunroof) {
+                                        const darkGlass = m.clone();
+                                        if (darkGlass.color) darkGlass.color.setHex(0x080c12);
+                                        darkGlass.map = null;
+                                        darkGlass.transparent = true;
+                                        darkGlass.opacity = 0.88;
+                                        darkGlass.roughness = 0.12;
+                                        darkGlass.metalness = 0.15;
+                                        darkGlass.envMapIntensity = 0.75;
+                                        darkGlass.needsUpdate = true;
+                                        return darkGlass;
+                                    }
+
+                                    m.envMapIntensity = 0.62;
                                     if (m.isMeshStandardMaterial && m.roughness < 0.65) {
-                                        m.roughness = Math.max(0.08, m.roughness * 0.72);
+                                        m.roughness = Math.max(0.15, Math.min(0.22, m.roughness * 0.9 + 0.04));
                                     }
                                     m.needsUpdate = true;
+                                    return m;
                                 });
+                                child.material = Array.isArray(child.material) ? updatedMats : updatedMats[0];
                             }
                         }
                     });
