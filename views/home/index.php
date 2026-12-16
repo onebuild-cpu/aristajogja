@@ -511,466 +511,457 @@ $bydLineup = [
     const BASE_PATH = <?= json_encode($base, JSON_UNESCAPED_SLASHES) ?>;
     const HDRI_URL = `${BASE_PATH}/uploads/media/university_workshop_1k.hdr`;
 
-    // Smooth scroll from top hero button down to 3D showroom
+    let showroomStarted = false;
+
+    function initShowroom() {
+        if (showroomStarted) return;
+        showroomStarted = true;
+
+        const CIRCLE_RADIUS = 6.2;
+        const FLOOR_RADIUS = 38.0;
+        const CENTER_TARGET = new THREE.Vector3(0, 1.0, 0);
+        const isMobile = window.innerWidth < 768;
+        const DEFAULT_CAM_POS = isMobile ? new THREE.Vector3(0, 6.2, 19.5) : new THREE.Vector3(0, 5.2, 16.0);
+
+        const canvas = document.getElementById('showroom-canvas');
+        const stage = canvas.parentElement;
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+        renderer.setSize(stage.clientWidth, stage.clientHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 0.68;
+        renderer.shadowMap.enabled = false;
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x0f172a, 0.015);
+
+        const camera = new THREE.PerspectiveCamera(45, stage.clientWidth / stage.clientHeight, 0.1, 120);
+        camera.position.copy(DEFAULT_CAM_POS);
+
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        pmremGenerator.compileEquirectangularShader();
+
+        new RGBELoader().load(
+            HDRI_URL,
+            (hdrTexture) => {
+                hdrTexture.mapping = THREE.EquirectangularReflectionMapping;
+                const envMap = pmremGenerator.fromEquirectangular(hdrTexture).texture;
+                scene.environment = envMap;
+                scene.background = hdrTexture;
+                scene.backgroundBlurriness = 0.42;
+                scene.backgroundIntensity = 0.28;
+                scene.environmentIntensity = 0.75;
+                pmremGenerator.dispose();
+            },
+            undefined,
+            () => {
+                scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+            }
+        );
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 0.75);
+        keyLight.position.set(8, 16, 10);
+        scene.add(keyLight);
+
+        const floorMesh = new THREE.Mesh(
+            new THREE.CircleGeometry(FLOOR_RADIUS, 72),
+            new THREE.MeshStandardMaterial({
+                color: 0x0f172a,
+                roughness: 0.28,
+                metalness: 0.35,
+                envMapIntensity: 0.55
+            })
+        );
+        floorMesh.rotation.x = -Math.PI / 2;
+        scene.add(floorMesh);
+
+        const ringMesh = new THREE.Mesh(
+            new THREE.RingGeometry(CIRCLE_RADIUS + 2.6, CIRCLE_RADIUS + 2.75, 72),
+            new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+        );
+        ringMesh.rotation.x = -Math.PI / 2;
+        ringMesh.position.y = 0.01;
+        scene.add(ringMesh);
+
+        function createContactShadowTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 256;
+            const g = c.getContext('2d');
+            const grad = g.createRadialGradient(128, 128, 18, 128, 128, 124);
+            grad.addColorStop(0.0, 'rgba(2, 6, 23, 0.82)');
+            grad.addColorStop(0.55, 'rgba(2, 6, 23, 0.40)');
+            grad.addColorStop(1.0, 'rgba(2, 6, 23, 0.0)');
+            g.fillStyle = grad;
+            g.fillRect(0, 0, 256, 256);
+            return new THREE.CanvasTexture(c);
+        }
+        const contactShadowTex = createContactShadowTexture();
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.target.copy(CENTER_TARGET);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.screenSpacePanning = false;
+        controls.minDistance = 8.5;
+        controls.maxDistance = 26.0;
+        controls.minPolarAngle = Math.PI / 8;
+        controls.maxPolarAngle = Math.PI / 2 - 0.04;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.65;
+
+        controls.addEventListener('change', () => {
+            controls.target.x = THREE.MathUtils.clamp(controls.target.x, -10, 10);
+            controls.target.z = THREE.MathUtils.clamp(controls.target.z, -10, 10);
+            controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0.5, 3.0);
+        });
+
+        let focusedCar = null;
+        let isTransitioning = false;
+        const desiredTarget = CENTER_TARGET.clone();
+        const desiredCamPos = DEFAULT_CAM_POS.clone();
+
+        const focusedCard = document.getElementById('focused-car-card');
+        const focusedNameEl = document.getElementById('focused-car-name');
+        const focusedTaglineEl = document.getElementById('focused-car-tagline');
+        const focusedLinkEl = document.getElementById('focused-car-link');
+
+        function focusOnCar(carWrapper) {
+            focusedCar = carWrapper;
+            controls.autoRotate = false;
+            controls.minDistance = 3.5;
+            controls.maxDistance = 13.0;
+
+            const carCenter = carWrapper.position.clone().add(new THREE.Vector3(0, 0.95, 0));
+            desiredTarget.copy(carCenter);
+
+            const outwardDir = carWrapper.position.clone().normalize();
+            const sideDir = new THREE.Vector3(-outwardDir.z, 0, outwardDir.x);
+            const camOffset = outwardDir.multiplyScalar(5.8).add(sideDir.multiplyScalar(3.4)).add(new THREE.Vector3(0, 2.35, 0));
+            desiredCamPos.copy(carWrapper.position).add(camOffset);
+
+            isTransitioning = true;
+
+            focusedNameEl.textContent = carWrapper.userData.name;
+            focusedTaglineEl.textContent = carWrapper.userData.tagline || '';
+            focusedLinkEl.href = carWrapper.userData.pageUrl;
+            focusedCard.classList.add('active');
+        }
+
+        function resetCameraView() {
+            focusedCar = null;
+            controls.autoRotate = true;
+            controls.minDistance = 8.5;
+            controls.maxDistance = 26.0;
+
+            desiredTarget.copy(CENTER_TARGET);
+            desiredCamPos.copy(DEFAULT_CAM_POS);
+            isTransitioning = true;
+
+            focusedCard.classList.remove('active');
+        }
+
+        controls.addEventListener('start', () => {
+            isTransitioning = false;
+        });
+
+        const sphericalOffset = new THREE.Spherical();
+        let activeHoldTimer = null;
+
+        function adjustCameraOrbit(deltaTheta, deltaPhi, zoomFactor) {
+            isTransitioning = false;
+            const offset = camera.position.clone().sub(controls.target);
+            sphericalOffset.setFromVector3(offset);
+
+            sphericalOffset.theta += deltaTheta;
+            sphericalOffset.phi = THREE.MathUtils.clamp(
+                sphericalOffset.phi + deltaPhi,
+                controls.minPolarAngle,
+                controls.maxPolarAngle
+            );
+            sphericalOffset.radius = THREE.MathUtils.clamp(
+                sphericalOffset.radius * zoomFactor,
+                controls.minDistance,
+                controls.maxDistance
+            );
+
+            offset.setFromSpherical(sphericalOffset);
+            camera.position.copy(controls.target).add(offset);
+            controls.update();
+        }
+
+        function bindHoldAction(btnId, actionFn) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            const startHold = (e) => {
+                e.preventDefault();
+                actionFn();
+                clearInterval(activeHoldTimer);
+                activeHoldTimer = setInterval(actionFn, 40);
+            };
+            const stopHold = () => {
+                clearInterval(activeHoldTimer);
+                activeHoldTimer = null;
+            };
+            btn.addEventListener('pointerdown', startHold);
+            btn.addEventListener('pointerup', stopHold);
+            btn.addEventListener('pointerleave', stopHold);
+            btn.addEventListener('pointercancel', stopHold);
+        }
+
+        bindHoldAction('nav-left',     () => adjustCameraOrbit( 0.045,  0,     1.0));
+        bindHoldAction('nav-right',    () => adjustCameraOrbit(-0.045,  0,     1.0));
+        bindHoldAction('nav-up',       () => adjustCameraOrbit( 0,     -0.035, 1.0));
+        bindHoldAction('nav-down',     () => adjustCameraOrbit( 0,      0.035, 1.0));
+        bindHoldAction('btn-zoom-in',  () => adjustCameraOrbit( 0,      0,     0.94));
+        bindHoldAction('btn-zoom-out', () => adjustCameraOrbit( 0,      0,     1.06));
+
+        document.getElementById('nav-reset').addEventListener('click', resetCameraView);
+        document.getElementById('btn-unfocus-car').addEventListener('click', resetCameraView);
+        renderer.domElement.addEventListener('dblclick', resetCameraView);
+
+        let lastTapTime = 0;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchGestureDecided = false;
+
+        renderer.domElement.addEventListener('touchend', (e) => {
+            controls.enabled = true;
+            touchGestureDecided = false;
+
+            if (e.changedTouches.length === 1) {
+                const now = Date.now();
+                if (now - lastTapTime < 300) {
+                    resetCameraView();
+                    lastTapTime = 0;
+                } else {
+                    lastTapTime = now;
+                }
+            }
+        }, { passive: true });
+
+        renderer.domElement.addEventListener('wheel', (e) => {
+            if (!e.ctrlKey && !e.metaKey) {
+                e.stopImmediatePropagation();
+            }
+        }, { capture: true, passive: true });
+
+        renderer.domElement.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+                touchGestureDecided = false;
+                controls.enabled = true;
+            } else {
+                controls.enabled = true;
+            }
+        }, { passive: true });
+
+        renderer.domElement.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 1 && !touchGestureDecided) {
+                const dx = Math.abs(e.touches[0].clientX - touchStartX);
+                const dy = Math.abs(e.touches[0].clientY - touchStartY);
+                if (dx > 6 || dy > 6) {
+                    touchGestureDecided = true;
+                    if (dy > dx) {
+                        controls.enabled = false;
+                    }
+                }
+            }
+        }, { passive: true });
+
+        const clickableCarRoots = [];
+        const dracoLoader = new DRACOLoader();
+        dracoLoader.setDecoderPath(`${BASE_PATH}/assets/js/three/addons/libs/draco/`);
+
+        const gltfLoader = new GLTFLoader();
+        gltfLoader.setDRACOLoader(dracoLoader);
+
+        let loadedCount = 0;
+        const totalModels = BYD_LINEUP.length;
+        const loadStatus = document.getElementById('load-status');
+        const loaderOverlay = document.getElementById('loader-overlay');
+
+        function markModelDone() {
+            loadedCount++;
+            if (loadStatus) {
+                loadStatus.textContent = `Memuat unit (${loadedCount}/${totalModels})...`;
+            }
+            if (loadedCount >= totalModels && loaderOverlay) {
+                loaderOverlay.style.opacity = '0';
+                setTimeout(() => loaderOverlay.remove(), 400);
+            }
+        }
+
+        BYD_LINEUP.forEach((item, index) => {
+            gltfLoader.load(
+                item.modelUrl,
+                (gltf) => {
+                    const rawModel = gltf.scene;
+
+                    const box = new THREE.Box3().setFromObject(rawModel);
+                    const size = box.getSize(new THREE.Vector3());
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    if (maxDim > 0) {
+                        rawModel.scale.setScalar(4.6 / maxDim);
+                    }
+                    const scaledBox = new THREE.Box3().setFromObject(rawModel);
+                    const center = scaledBox.getCenter(new THREE.Vector3());
+                    const scaledSize = scaledBox.getSize(new THREE.Vector3());
+                    rawModel.position.set(-center.x, -scaledBox.min.y, -center.z);
+
+                    const carWrapper = new THREE.Group();
+                    carWrapper.add(rawModel);
+                    carWrapper.userData = {
+                        name: item.name,
+                        tagline: item.tagline,
+                        pageUrl: item.pageUrl
+                    };
+
+                    const shadowPlane = new THREE.Mesh(
+                        new THREE.PlaneGeometry(scaledSize.x * 1.35, scaledSize.z * 1.25),
+                        new THREE.MeshBasicMaterial({
+                            map: contactShadowTex,
+                            transparent: true,
+                            depthWrite: false,
+                            opacity: 0.9
+                        })
+                    );
+                    shadowPlane.rotation.x = -Math.PI / 2;
+                    shadowPlane.position.y = 0.008;
+                    carWrapper.add(shadowPlane);
+
+                    carWrapper.traverse((child) => {
+                        if (child.isMesh && child !== shadowPlane) {
+                            child.userData.carRoot = carWrapper;
+                            if (child.material) {
+                                const mats = Array.isArray(child.material) ? child.material : [child.material];
+                                mats.forEach((m) => {
+                                    m.envMapIntensity = 0.85;
+                                    if (m.isMeshStandardMaterial && m.roughness < 0.65) {
+                                        m.roughness = Math.max(0.08, m.roughness * 0.72);
+                                    }
+                                    m.needsUpdate = true;
+                                });
+                            }
+                        }
+                    });
+
+                    const angle = (index / totalModels) * Math.PI * 2;
+                    carWrapper.position.set(Math.sin(angle) * CIRCLE_RADIUS, 0, Math.cos(angle) * CIRCLE_RADIUS);
+                    carWrapper.rotation.y = angle + (item.rotationOffset || 0);
+
+                    scene.add(carWrapper);
+                    clickableCarRoots.push(carWrapper);
+                    markModelDone();
+                },
+                undefined,
+                (err) => {
+                    console.warn(`Gagal memuat ${item.modelUrl}:`, err);
+                    markModelDone();
+                }
+            );
+        });
+
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        const tooltip = document.getElementById('car-tooltip');
+        let pointerDownPos = { x: 0, y: 0 };
+
+        function updatePointer(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        }
+
+        function hitTestCar() {
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObjects(clickableCarRoots, true);
+            return hits.length > 0 ? (hits[0].object.userData.carRoot || null) : null;
+        }
+
+        renderer.domElement.addEventListener('pointermove', (e) => {
+            updatePointer(e);
+            const car = hitTestCar();
+            if (car) {
+                renderer.domElement.style.cursor = 'pointer';
+                tooltip.style.display = 'block';
+                tooltip.style.left = `${e.clientX + 14}px`;
+                tooltip.style.top = `${e.clientY + 14}px`;
+                tooltip.textContent = focusedCar === car
+                    ? `${car.userData.name}`
+                    : `Fokus ke ${car.userData.name}`;
+            } else {
+                renderer.domElement.style.cursor = 'grab';
+                tooltip.style.display = 'none';
+            }
+        });
+
+        renderer.domElement.addEventListener('pointerdown', (e) => {
+            pointerDownPos = { x: e.clientX, y: e.clientY };
+        });
+
+        renderer.domElement.addEventListener('pointerup', (e) => {
+            const dragDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+            if (dragDist < 5) {
+                updatePointer(e);
+                const clickedCar = hitTestCar();
+                if (clickedCar) {
+                    focusOnCar(clickedCar);
+                }
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = stage.clientWidth / stage.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(stage.clientWidth, stage.clientHeight);
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (isTransitioning) {
+                controls.target.lerp(desiredTarget, 0.08);
+                camera.position.lerp(desiredCamPos, 0.08);
+                if (
+                    controls.target.distanceTo(desiredTarget) < 0.02 &&
+                    camera.position.distanceTo(desiredCamPos) < 0.05
+                ) {
+                    controls.target.copy(desiredTarget);
+                    camera.position.copy(desiredCamPos);
+                    isTransitioning = false;
+                }
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+    }
+
     const jumpBtn = document.getElementById('btn-jump-showroom');
     if (jumpBtn) {
         jumpBtn.addEventListener('click', (e) => {
             e.preventDefault();
+            initShowroom();
             document.getElementById('virtual-showroom').scrollIntoView({ behavior: 'smooth' });
         });
     }
 
-let showroomStarted = false;
-function initShowroom() {
-    if (showroomStarted) return;
-    showroomStarted = true;
-const CIRCLE_RADIUS = 6.2;
-    const FLOOR_RADIUS = 38.0;
-    const CENTER_TARGET = new THREE.Vector3(0, 1.0, 0);
-    const isMobile = window.innerWidth < 768;
-    const DEFAULT_CAM_POS = isMobile ? new THREE.Vector3(0, 6.2, 19.5) : new THREE.Vector3(0, 5.2, 16.0);
-
-    const canvas = document.getElementById('showroom-canvas');
-    const stage = canvas.parentElement;
-
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    renderer.setSize(stage.clientWidth, stage.clientHeight);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.68;
-    renderer.shadowMap.enabled = false;
-
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0f172a, 0.015);
-
-    const camera = new THREE.PerspectiveCamera(45, stage.clientWidth / stage.clientHeight, 0.1, 120);
-    camera.position.copy(DEFAULT_CAM_POS);
-
-    // Load 1K Workshop HDRI for realistic reflections
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    pmremGenerator.compileEquirectangularShader();
-
-    new RGBELoader().load(
-        HDRI_URL,
-        (hdrTexture) => {
-            hdrTexture.mapping = THREE.EquirectangularReflectionMapping;
-            const envMap = pmremGenerator.fromEquirectangular(hdrTexture).texture;
-            scene.environment = envMap;
-            scene.background = hdrTexture;
-            scene.backgroundBlurriness = 0.42;
-            scene.backgroundIntensity = 0.28;
-            scene.environmentIntensity = 0.75;
-            pmremGenerator.dispose();
-        },
-        undefined,
-        () => {
-            scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-        }
-    );
-
-    const keyLight = new THREE.DirectionalLight(0xffffff, 0.75);
-    keyLight.position.set(8, 16, 10);
-    scene.add(keyLight);
-
-    // Sleek Reflective Showroom Turntable Floor
-    const floorMesh = new THREE.Mesh(
-        new THREE.CircleGeometry(FLOOR_RADIUS, 72),
-        new THREE.MeshStandardMaterial({
-            color: 0x0f172a,
-            roughness: 0.28,
-            metalness: 0.35,
-            envMapIntensity: 0.55
-        })
-    );
-    floorMesh.rotation.x = -Math.PI / 2;
-    scene.add(floorMesh);
-
-    const ringMesh = new THREE.Mesh(
-        new THREE.RingGeometry(CIRCLE_RADIUS + 2.6, CIRCLE_RADIUS + 2.75, 72),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
-    );
-    ringMesh.rotation.x = -Math.PI / 2;
-    ringMesh.position.y = 0.01;
-    scene.add(ringMesh);
-
-    // Soft Contact Shadow Texture placed under every car
-    function createContactShadowTexture() {
-        const c = document.createElement('canvas');
-        c.width = 256;
-        c.height = 256;
-        const g = c.getContext('2d');
-        const grad = g.createRadialGradient(128, 128, 18, 128, 128, 124);
-        grad.addColorStop(0.0, 'rgba(2, 6, 23, 0.82)');
-        grad.addColorStop(0.55, 'rgba(2, 6, 23, 0.40)');
-        grad.addColorStop(1.0, 'rgba(2, 6, 23, 0.0)');
-        g.fillStyle = grad;
-        g.fillRect(0, 0, 256, 256);
-        return new THREE.CanvasTexture(c);
-    }
-    const contactShadowTex = createContactShadowTexture();
-
-    // OrbitControls
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.copy(CENTER_TARGET);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.screenSpacePanning = false;
-    controls.minDistance = 8.5;
-    controls.maxDistance = 26.0;
-    controls.minPolarAngle = Math.PI / 8;
-    controls.maxPolarAngle = Math.PI / 2 - 0.04;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.65;
-
-    controls.addEventListener('change', () => {
-        controls.target.x = THREE.MathUtils.clamp(controls.target.x, -10, 10);
-        controls.target.z = THREE.MathUtils.clamp(controls.target.z, -10, 10);
-        controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0.5, 3.0);
-    });
-
-    // Smooth Camera Focus & Reset Transitions
-    let focusedCar = null;
-    let isTransitioning = false;
-    const desiredTarget = CENTER_TARGET.clone();
-    const desiredCamPos = DEFAULT_CAM_POS.clone();
-
-    const focusedCard = document.getElementById('focused-car-card');
-    const focusedNameEl = document.getElementById('focused-car-name');
-    const focusedTaglineEl = document.getElementById('focused-car-tagline');
-    const focusedLinkEl = document.getElementById('focused-car-link');
-
-    function focusOnCar(carWrapper) {
-        focusedCar = carWrapper;
-        controls.autoRotate = false;
-        controls.minDistance = 3.5;
-        controls.maxDistance = 13.0;
-
-        const carCenter = carWrapper.position.clone().add(new THREE.Vector3(0, 0.95, 0));
-        desiredTarget.copy(carCenter);
-
-        const outwardDir = carWrapper.position.clone().normalize();
-        const sideDir = new THREE.Vector3(-outwardDir.z, 0, outwardDir.x);
-        const camOffset = outwardDir.multiplyScalar(5.8).add(sideDir.multiplyScalar(3.4)).add(new THREE.Vector3(0, 2.35, 0));
-        desiredCamPos.copy(carWrapper.position).add(camOffset);
-
-        isTransitioning = true;
-
-        focusedNameEl.textContent = carWrapper.userData.name;
-        focusedTaglineEl.textContent = carWrapper.userData.tagline || '';
-        focusedLinkEl.href = carWrapper.userData.pageUrl;
-        focusedCard.classList.add('active');
-    }
-
-    function resetCameraView() {
-        focusedCar = null;
-        controls.autoRotate = true;
-        controls.minDistance = 8.5;
-        controls.maxDistance = 26.0;
-
-        desiredTarget.copy(CENTER_TARGET);
-        desiredCamPos.copy(DEFAULT_CAM_POS);
-        isTransitioning = true;
-
-        focusedCard.classList.remove('active');
-    }
-
-    controls.addEventListener('start', () => {
-        isTransitioning = false;
-    });
-
-    // Navigation Wheel & Zoom Button Handlers
-    const sphericalOffset = new THREE.Spherical();
-    let activeHoldTimer = null;
-
-    function adjustCameraOrbit(deltaTheta, deltaPhi, zoomFactor) {
-        isTransitioning = false;
-        const offset = camera.position.clone().sub(controls.target);
-        sphericalOffset.setFromVector3(offset);
-
-        sphericalOffset.theta += deltaTheta;
-        sphericalOffset.phi = THREE.MathUtils.clamp(
-            sphericalOffset.phi + deltaPhi,
-            controls.minPolarAngle,
-            controls.maxPolarAngle
-        );
-        sphericalOffset.radius = THREE.MathUtils.clamp(
-            sphericalOffset.radius * zoomFactor,
-            controls.minDistance,
-            controls.maxDistance
-        );
-
-        offset.setFromSpherical(sphericalOffset);
-        camera.position.copy(controls.target).add(offset);
-        controls.update();
-    }
-
-    function bindHoldAction(btnId, actionFn) {
-        const btn = document.getElementById(btnId);
-        if (!btn) return;
-        const startHold = (e) => {
-            e.preventDefault();
-            actionFn();
-            clearInterval(activeHoldTimer);
-            activeHoldTimer = setInterval(actionFn, 40);
-        };
-        const stopHold = () => {
-            clearInterval(activeHoldTimer);
-            activeHoldTimer = null;
-        };
-        btn.addEventListener('pointerdown', startHold);
-        btn.addEventListener('pointerup', stopHold);
-        btn.addEventListener('pointerleave', stopHold);
-        btn.addEventListener('pointercancel', stopHold);
-    }
-
-    bindHoldAction('nav-left',     () => adjustCameraOrbit( 0.045,  0,     1.0));
-    bindHoldAction('nav-right',    () => adjustCameraOrbit(-0.045,  0,     1.0));
-    bindHoldAction('nav-up',       () => adjustCameraOrbit( 0,     -0.035, 1.0));
-    bindHoldAction('nav-down',     () => adjustCameraOrbit( 0,      0.035, 1.0));
-    bindHoldAction('btn-zoom-in',  () => adjustCameraOrbit( 0,      0,     0.94));
-    bindHoldAction('btn-zoom-out', () => adjustCameraOrbit( 0,      0,     1.06));
-
-    document.getElementById('nav-reset').addEventListener('click', resetCameraView);
-    document.getElementById('btn-unfocus-car').addEventListener('click', resetCameraView);
-    renderer.domElement.addEventListener('dblclick', resetCameraView);
-
-    // Mobile double-tap to return to all cars
-    let lastTapTime = 0;
-    renderer.domElement.addEventListener('touchend', (e) => {
-        controls.enabled = true;
-        touchGestureDecided = false;
-
-        if (e.changedTouches.length === 1) {
-            const now = Date.now();
-            if (now - lastTapTime < 300) {
-                resetCameraView();
-                lastTapTime = 0;
-            } else {
-                lastTapTime = now;
+    const showroomEl = document.getElementById('virtual-showroom');
+    if ('IntersectionObserver' in window && showroomEl) {
+        const obs = new IntersectionObserver((entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+                obs.disconnect();
+                initShowroom();
             }
-        }
-    }, { passive: true });
-
-    // Desktop Wheel Guard: normal scroll scrolls the page; Ctrl + Scroll zooms the 3D showroom
-    renderer.domElement.addEventListener('wheel', (e) => {
-        if (!e.ctrlKey && !e.metaKey) {
-            e.stopImmediatePropagation();
-        }
-    }, { capture: true, passive: true });
-
-    // Mobile Touch Scroll Guard
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let touchGestureDecided = false;
-
-    renderer.domElement.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) {
-            touchStartX = e.touches[0].clientX;
-            touchStartY = e.touches[0].clientY;
-            touchGestureDecided = false;
-            controls.enabled = true;
-        } else {
-            controls.enabled = true;
-        }
-    }, { passive: true });
-
-    renderer.domElement.addEventListener('touchmove', (e) => {
-        if (e.touches.length === 1 && !touchGestureDecided) {
-            const dx = Math.abs(e.touches[0].clientX - touchStartX);
-            const dy = Math.abs(e.touches[0].clientY - touchStartY);
-            if (dx > 6 || dy > 6) {
-                touchGestureDecided = true;
-                if (dy > dx) {
-                    controls.enabled = false;
-                }
-            }
-        }
-    }, { passive: true });
-
-    // Stream GLB Models into Scene
-    const clickableCarRoots = [];
-    const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath(`${BASE_PATH}/assets/js/three/addons/libs/draco/`);
-
-    const gltfLoader = new GLTFLoader();
-    gltfLoader.setDRACOLoader(dracoLoader);
-
-    let loadedCount = 0;
-    const totalModels = BYD_LINEUP.length;
-    const loadStatus = document.getElementById('load-status');
-    const loaderOverlay = document.getElementById('loader-overlay');
-
-    function markModelDone() {
-        loadedCount++;
-        if (loadStatus) {
-            loadStatus.textContent = `Memuat unit (${loadedCount}/${totalModels})...`;
-        }
-        if (loadedCount >= totalModels && loaderOverlay) {
-            loaderOverlay.style.opacity = '0';
-            setTimeout(() => loaderOverlay.remove(), 400);
-        }
+        }, { rootMargin: '400px' });
+        obs.observe(showroomEl);
+    } else {
+        initShowroom();
     }
-
-    BYD_LINEUP.forEach((item, index) => {
-        gltfLoader.load(
-            item.modelUrl,
-            (gltf) => {
-                const rawModel = gltf.scene;
-
-                const box = new THREE.Box3().setFromObject(rawModel);
-                const size = box.getSize(new THREE.Vector3());
-                const maxDim = Math.max(size.x, size.y, size.z);
-                if (maxDim > 0) {
-                    rawModel.scale.setScalar(4.6 / maxDim);
-                }
-                const scaledBox = new THREE.Box3().setFromObject(rawModel);
-                const center = scaledBox.getCenter(new THREE.Vector3());
-                const scaledSize = scaledBox.getSize(new THREE.Vector3());
-                rawModel.position.set(-center.x, -scaledBox.min.y, -center.z);
-
-                const carWrapper = new THREE.Group();
-                carWrapper.add(rawModel);
-                carWrapper.userData = {
-                    name: item.name,
-                    tagline: item.tagline,
-                    pageUrl: item.pageUrl
-                };
-
-                const shadowPlane = new THREE.Mesh(
-                    new THREE.PlaneGeometry(scaledSize.x * 1.35, scaledSize.z * 1.25),
-                    new THREE.MeshBasicMaterial({
-                        map: contactShadowTex,
-                        transparent: true,
-                        depthWrite: false,
-                        opacity: 0.9
-                    })
-                );
-                shadowPlane.rotation.x = -Math.PI / 2;
-                shadowPlane.position.y = 0.008;
-                carWrapper.add(shadowPlane);
-
-                carWrapper.traverse((child) => {
-                    if (child.isMesh && child !== shadowPlane) {
-                        child.userData.carRoot = carWrapper;
-                        if (child.material) {
-                            const mats = Array.isArray(child.material) ? child.material : [child.material];
-                            mats.forEach((m) => {
-                                m.envMapIntensity = 0.85;
-                                if (m.isMeshStandardMaterial && m.roughness < 0.65) {
-                                    m.roughness = Math.max(0.08, m.roughness * 0.72);
-                                }
-                                m.needsUpdate = true;
-                            });
-                        }
-                    }
-                });
-
-                const angle = (index / totalModels) * Math.PI * 2;
-                carWrapper.position.set(Math.sin(angle) * CIRCLE_RADIUS, 0, Math.cos(angle) * CIRCLE_RADIUS);
-                carWrapper.rotation.y = angle + (item.rotationOffset || 0);
-
-                scene.add(carWrapper);
-                clickableCarRoots.push(carWrapper);
-                markModelDone();
-            },
-            undefined,
-            (err) => {
-                console.warn(`Gagal memuat ${item.modelUrl}:`, err);
-                markModelDone();
-            }
-        );
-    });
-
-    // Raycasting Hover & Single-Click Camera Focus
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    const tooltip = document.getElementById('car-tooltip');
-    let pointerDownPos = { x: 0, y: 0 };
-
-    function updatePointer(event) {
-        const rect = renderer.domElement.getBoundingClientRect();
-        pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-    }
-
-    function hitTestCar() {
-        raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(clickableCarRoots, true);
-        return hits.length > 0 ? (hits[0].object.userData.carRoot || null) : null;
-    }
-
-    renderer.domElement.addEventListener('pointermove', (e) => {
-        updatePointer(e);
-        const car = hitTestCar();
-        if (car) {
-            renderer.domElement.style.cursor = 'pointer';
-            tooltip.style.display = 'block';
-            tooltip.style.left = `${e.clientX + 14}px`;
-            tooltip.style.top = `${e.clientY + 14}px`;
-            tooltip.textContent = focusedCar === car
-                ? `${car.userData.name}`
-                : `Fokus ke ${car.userData.name}`;
-        } else {
-            renderer.domElement.style.cursor = 'grab';
-            tooltip.style.display = 'none';
-        }
-    });
-
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-        pointerDownPos = { x: e.clientX, y: e.clientY };
-    });
-
-    renderer.domElement.addEventListener('pointerup', (e) => {
-        const dragDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-        if (dragDist < 5) {
-            updatePointer(e);
-            const clickedCar = hitTestCar();
-            if (clickedCar) {
-                focusOnCar(clickedCar);
-            }
-        }
-    });
-
-    window.addEventListener('resize', () => {
-        camera.aspect = stage.clientWidth / stage.clientHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(stage.clientWidth, stage.clientHeight);
-    });
-
-    function animate() {
-        requestAnimationFrame(animate);
-
-        if (isTransitioning) {
-            controls.target.lerp(desiredTarget, 0.08);
-            camera.position.lerp(desiredCamPos, 0.08);
-            if (
-                controls.target.distanceTo(desiredTarget) < 0.02 &&
-                camera.position.distanceTo(desiredCamPos) < 0.05
-            ) {
-                controls.target.copy(desiredTarget);
-                camera.position.copy(desiredCamPos);
-                isTransitioning = false;
-            }
-        }
-
-        controls.update();
-        renderer.render(scene, camera);
-    }
-animate();
-}
-
-const showroomEl = document.getElementById('virtual-showroom');
-if ('IntersectionObserver' in window && showroomEl) {
-    const obs = new IntersectionObserver((entries) => {
-        if (entries.some(e => e.isIntersecting)) {
-            obs.disconnect();
-            initShowroom();
-        }
-    }, { rootMargin: '300px' });
-    obs.observe(showroomEl);
-} else {
-    initShowroom();
-}
 </script>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>

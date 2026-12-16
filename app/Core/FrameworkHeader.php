@@ -171,7 +171,7 @@ $csp = "default-src 'self'; "
      . "frame-ancestors 'self'; "
 
 // Script sources - Nonce-based + Google Tag Manager / Tag Assistant
-     . "script-src 'self' 'nonce-{$nonce}' "
+     . "script-src 'wasm-unsafe-eval' 'self' 'nonce-{$nonce}' "
      . "https://cdn.jsdelivr.net "
      . "https://www.googletagmanager.com "
      . "https://*.googletagmanager.com "
@@ -213,7 +213,7 @@ $csp = "default-src 'self'; "
      . "https://scontent.xx.fbcdn.net; "
 
 // Connection sources
-     . "connect-src 'self' "
+     . "connect-src blob: 'self' "
      . "https://ipinfo.io "
      . "https://www.googletagmanager.com "
      . "https://*.googletagmanager.com "
@@ -254,6 +254,10 @@ $csp = "default-src 'self'; "
 
 // Media sources
      . "media-src 'self' data: blob:; "
+
+// Worker sources (for Three.js DRACOLoader WASM workers)
+     . "worker-src blob: 'self' blob:; "
+     . "child-src 'self' blob:; "
 
 // Form submissions restricted to same-origin endpoints
      . "form-action 'self';";
