@@ -1,0 +1,17 @@
+/* Brochure layout helpers for AristaJogja (2027) */
+.byd-banner-edge {
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    overflow-x: clip;
+}
+
+.byd-banner-edge img {
+    width: 100%;
+    max-height: 480px;
+    object-fit: cover;
+    display: block;
+}

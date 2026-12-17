@@ -395,9 +395,11 @@ if (isset($GLOBALS['requestUri']) && $GLOBALS['requestUri'] === '') {
     <?php if ($isDashboardLayout): ?>
     <link rel="stylesheet" href="<?= $base ?>/assets/css/bootstrap.min.css?v=1.0.2">
     <link rel="stylesheet" href="<?= $base ?>/assets/css/frontend.css?v=1.0.8">
+    <link rel="stylesheet" href="<?= $base ?>/assets/css/brochure.css?v=1.0.0">
     <?php else: ?>
     <link rel="stylesheet" href="<?= $base ?>/assets/css/bootstrap.public.min.css?v=1.0.0">
     <link rel="stylesheet" href="<?= $base ?>/assets/css/frontend.css?v=1.0.8">
+    <link rel="stylesheet" href="<?= $base ?>/assets/css/brochure.css?v=1.0.0">
     <?php endif; ?>
     
     <!-- CSP Nonce for inline scripts/styles -->

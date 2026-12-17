@@ -324,13 +324,34 @@ html, body {
 .content-section {
     position: relative;
     background-color: #ffffff;
-    padding: 100px 20px;
+    padding: 0 24px 48px;
     min-height: 100vh;
     z-index: 10;
     border-top: 1px solid #f0f0f0;
 }
 
-.container { max-width: 1280px; margin: 0 auto; }
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+@media (min-width: 768px) {
+    .content-section {
+        padding: 0 32px 64px;
+    }
+
+    .container {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+}
+.container {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+}
 .content-section h2 { font-size: 2.5rem; font-weight: 700; margin-bottom: 20px; }
 .content-section p { font-size: 1.2rem; color: #666; max-width: 600px; margin: 0 auto; line-height: 1.6; }
 
