@@ -91,6 +91,14 @@ $bydLineup = [
         'rotationOffset' => 3.14159265,
         'targetLength'   => 5.550,
     ],
+    [
+        'name'           => 'BYD Denza Z9 GT',
+        'tagline'        => 'Flagship Performance Shooting Brake',
+        'modelUrl'       => $base . '/assets/models/byd/2024%20Z9GT%20DM.glb',
+        'pageUrl'        => $base . '/byd/denza-z9-gt',
+        'rotationOffset' => 0,
+        'targetLength'   => 5.195,
+    ],
 ];
 ?>
 <?php require_once __DIR__ . '/../layouts/header.php'; ?>
@@ -128,7 +136,7 @@ $bydLineup = [
         height: 78vh;
         min-height: 520px;
         max-height: 820px;
-        background-color: #0f172a;
+        background-color: #eef2f6;
         overflow: hidden;
         border-top: 1px solid rgba(56, 189, 248, 0.25);
     }
@@ -167,19 +175,19 @@ $bydLineup = [
         font-weight: 800;
         font-size: clamp(1.6rem, 4vw, 3.1rem);
         letter-spacing: 0.04em;
-        color: #ffffff;
+        color: #0f172a;
         margin: 0 0 0.2rem 0;
         line-height: 1.15;
-        text-shadow: 0 4px 24px rgba(15, 23, 42, 0.8);
+        text-shadow: 0 2px 12px rgba(255, 255, 255, 0.85);
     }
 
     .byd-showroom-headings p {
         font-family: 'Poppins', sans-serif;
         font-weight: 500;
         font-size: clamp(0.9rem, 1.5vw, 1.15rem);
-        color: #cbd5e1;
+        color: #475569;
         margin: 0;
-        text-shadow: 0 2px 12px rgba(15, 23, 42, 0.85);
+        text-shadow: 0 1px 8px rgba(255, 255, 255, 0.85);
     }
 
     /* Non-blocking top-right loading pill */
@@ -548,11 +556,29 @@ $bydLineup = [
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
         renderer.setSize(stage.clientWidth, stage.clientHeight);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.68;
-        renderer.shadowMap.enabled = false;
+        renderer.toneMappingExposure = 0.92;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x0f172a, 0.015);
+        function createStudioGradientTexture() {
+            const c = document.createElement('canvas');
+            c.width = 2;
+            c.height = 512;
+            const g = c.getContext('2d');
+            const grad = g.createLinearGradient(0, 0, 0, 512);
+            grad.addColorStop(0.0, '#ffffff');
+            grad.addColorStop(0.45, '#f8fafc');
+            grad.addColorStop(0.72, '#e2e8f0');
+            grad.addColorStop(1.0, '#f1f5f9');
+            g.fillStyle = grad;
+            g.fillRect(0, 0, 2, 512);
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+        scene.background = createStudioGradientTexture();
+        scene.fog = new THREE.Fog(0xeff3f8, 22, 52);
 
         const camera = new THREE.PerspectiveCamera(36, stage.clientWidth / stage.clientHeight, 0.1, 120);
         camera.position.copy(DEFAULT_CAM_POS);
@@ -566,9 +592,7 @@ $bydLineup = [
                 hdrTexture.mapping = THREE.EquirectangularReflectionMapping;
                 const envMap = pmremGenerator.fromEquirectangular(hdrTexture).texture;
                 scene.environment = envMap;
-                scene.background = hdrTexture;
-                scene.backgroundBlurriness = 0.42;
-                scene.backgroundIntensity = 0.28;
+                // Keep clean off-white studio gradient as background; HDRI used for reflections only
                 scene.environmentIntensity = 0.58;
                 pmremGenerator.dispose();
             },
@@ -580,25 +604,37 @@ $bydLineup = [
 
         const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 0.32);
         scene.add(hemiLight);
-        const keyLight = new THREE.DirectionalLight(0xffffff, 0.75);
-        keyLight.position.set(8, 16, 10);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+        keyLight.position.set(10, 18, 10);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.width = 2048;
+        keyLight.shadow.mapSize.height = 2048;
+        keyLight.shadow.camera.near = 2;
+        keyLight.shadow.camera.far = 45;
+        const d = 14;
+        keyLight.shadow.camera.left = -d;
+        keyLight.shadow.camera.right = d;
+        keyLight.shadow.camera.top = d;
+        keyLight.shadow.camera.bottom = -d;
+        keyLight.shadow.bias = -0.0005;
         scene.add(keyLight);
 
         const floorMesh = new THREE.Mesh(
             new THREE.CircleGeometry(FLOOR_RADIUS, 72),
             new THREE.MeshStandardMaterial({
-                color: 0x0f172a,
-                roughness: 0.28,
-                metalness: 0.35,
-                envMapIntensity: 0.55
+                color: 0xf1f5f9,
+                roughness: 0.13,
+                metalness: 0.22,
+                envMapIntensity: 0.95
             })
         );
         floorMesh.rotation.x = -Math.PI / 2;
+        floorMesh.receiveShadow = true;
         scene.add(floorMesh);
 
         const ringMesh = new THREE.Mesh(
             new THREE.RingGeometry(CIRCLE_RADIUS + 2.6, CIRCLE_RADIUS + 2.75, 72),
-            new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+            new THREE.MeshBasicMaterial({ color: 0x0284c7, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
         );
         ringMesh.rotation.x = -Math.PI / 2;
         ringMesh.position.y = 0.01;
@@ -852,9 +888,42 @@ $bydLineup = [
                     const rawModel = gltf.scene;
 
                     rawModel.updateMatrixWorld(true);
+
+                    // First pass: find overall vertical bounds to detect ground-level flat artifacts
+                    const preBox = new THREE.Box3();
+                    rawModel.traverse((node) => {
+                        if (node.isMesh && node.visible && node.geometry) {
+                            node.geometry.computeBoundingBox();
+                            const mb = node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld);
+                            preBox.union(mb);
+                        }
+                    });
+                    const preSize = preBox.getSize(new THREE.Vector3());
+
+                    // Hide baked-in studio floors (Z9 GT) and tiny flat ground rectangles (Denza D9)
+                    rawModel.traverse((node) => {
+                        if (!node.isMesh || !node.geometry) return;
+                        const nName = (node.name || '').toLowerCase();
+                        const mName = ((node.material && !Array.isArray(node.material)) ? (node.material.name || '') : '').toLowerCase();
+                        node.geometry.computeBoundingBox();
+                        const mb = node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld);
+                        const ms = mb.getSize(new THREE.Vector3());
+                        const horizMax = Math.max(ms.x, ms.z);
+                        const isFlat = ms.y < 0.04 * preSize.y || (horizMax > 0 && ms.y / horizMax < 0.025);
+                        const isAtGround = mb.max.y <= preBox.min.y + Math.max(0.08 * preSize.y, 0.05);
+                        const isNamedFloor = /floor|ground|plane|shadow|stage|backdrop|studio|grid|pad/.test(nName) ||
+                                             /floor|ground|shadow|stage|backdrop|studio/.test(mName);
+                        const isNotWheel = !/wheel|tire|tyre|rim|brake/.test(nName) && !/wheel|tire|tyre|rim/.test(mName);
+
+                        if (isNotWheel && (isNamedFloor || (isFlat && isAtGround))) {
+                            node.visible = false;
+                        }
+                    });
+
+                    rawModel.updateMatrixWorld(true);
                     const box = new THREE.Box3();
                     rawModel.traverse((node) => {
-                        if (node.isMesh && node.geometry) {
+                        if (node.isMesh && node.visible && node.geometry) {
                             node.geometry.computeBoundingBox();
                             const meshBox = node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld);
                             box.union(meshBox);
@@ -869,7 +938,7 @@ $bydLineup = [
                     rawModel.updateMatrixWorld(true);
                     const scaledBox = new THREE.Box3();
                     rawModel.traverse((node) => {
-                        if (node.isMesh && node.geometry) {
+                        if (node.isMesh && node.visible && node.geometry) {
                             const meshBox = node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld);
                             scaledBox.union(meshBox);
                         }
@@ -905,6 +974,7 @@ $bydLineup = [
                     carWrapper.traverse((child) => {
                         if (child.isMesh && child !== shadowPlane) {
                             child.userData.carRoot = carWrapper;
+                            child.castShadow = true;
                             child.geometry.computeBoundingBox();
                             const mBox = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
                             const mCenter = mBox.getCenter(new THREE.Vector3());
@@ -918,18 +988,19 @@ $bydLineup = [
                                 const updatedMats = mats.map((m) => {
                                     const matName = (m.name || '').toLowerCase();
                                     const isGlass = m.transparent || (m.opacity !== undefined && m.opacity < 0.95) ||
-                                                    /glass|window|sunroof|roof_glass/.test(matName);
-                                    const isSunroof = /sunroof|moonroof|roof_glass/.test(matName) || (isGlass && isFlatRoofPiece);
+                                                    /glass|window|windshield|windscreen|sunroof|moonroof|roof_glass|kaca|pane|glazing|tint/.test(matName) || (m.transmission && m.transmission > 0.1);
 
-                                    if (isSunroof) {
+                                    if (isGlass) {
                                         const darkGlass = m.clone();
-                                        if (darkGlass.color) darkGlass.color.setHex(0x080c12);
+                                        const isD9 = /denza\s*d9/i.test(item.name || '');
+                                        if (darkGlass.color) darkGlass.color.setHex(isD9 ? 0x18202c : 0x090d14);
                                         darkGlass.map = null;
                                         darkGlass.transparent = true;
-                                        darkGlass.opacity = 0.88;
-                                        darkGlass.roughness = 0.12;
-                                        darkGlass.metalness = 0.15;
-                                        darkGlass.envMapIntensity = 0.75;
+                                        darkGlass.opacity = isD9 ? 0.62 : 0.72;
+                                        darkGlass.roughness = 0.09;
+                                        darkGlass.metalness = 0.22;
+                                        darkGlass.envMapIntensity = isD9 ? 0.85 : 0.76;
+                                        darkGlass.depthWrite = false;
                                         darkGlass.needsUpdate = true;
                                         return darkGlass;
                                     }
