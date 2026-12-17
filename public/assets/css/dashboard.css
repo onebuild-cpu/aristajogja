@@ -270,40 +270,27 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6,
 .fw-black { font-weight: 900 !important; }
 
 
-/* Perlebar sidebar dashboard agar teks menu seperti AI Chat Leads & Knowledge Base AI lebih lega */
+/* Perlebar sidebar secara proporsional di dalam Bootstrap .row */
 @media (min-width: 768px) {
-  .sidebar,
-  #sidebarMenu {
-    width: 265px !important;
-    min-width: 265px !important;
-    max-width: 265px !important;
-    flex: 0 0 265px !important;
+  .container-fluid > .row > .sidebar,
+  .container-fluid > .row > #sidebarMenu {
+    flex: 0 0 250px !important;
+    width: 250px !important;
+    max-width: 250px !important;
   }
-  section.col-md-9.ms-sm-auto {
-    margin-left: 265px !important;
-    width: calc(100% - 265px) !important;
-    max-width: calc(100% - 265px) !important;
-    flex: 0 0 calc(100% - 265px) !important;
+  .container-fluid > .row > section.col-md-9.ms-sm-auto {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    margin-left: 0 !important;
   }
 }
 
 @media (min-width: 992px) {
-  .sidebar,
-  #sidebarMenu {
-    width: 280px !important;
-    min-width: 280px !important;
-    max-width: 280px !important;
-    flex: 0 0 280px !important;
+  .container-fluid > .row > .sidebar,
+  .container-fluid > .row > #sidebarMenu {
+    flex: 0 0 270px !important;
+    width: 270px !important;
+    max-width: 270px !important;
   }
-  section.col-md-9.ms-sm-auto.col-lg-10 {
-    margin-left: 280px !important;
-    width: calc(100% - 280px) !important;
-    max-width: calc(100% - 280px) !important;
-    flex: 0 0 calc(100% - 280px) !important;
-  }
-}
-
-.sidebar .nav-link,
-#sidebarMenu .nav-link {
-  white-space: nowrap;
 }

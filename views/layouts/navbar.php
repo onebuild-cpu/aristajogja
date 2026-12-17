@@ -142,7 +142,7 @@ if ($isVisitor) {
                         $chatActive = 'active';
                     }
                     ?>
-                    <a class="nav-link <?= $chatActive ?>" href="<?= $base ?>/chat">AI Chat</a>
+                    <a class="nav-link <?= $chatActive ?> text-nowrap" href="<?= $base ?>/chat">AI Chat</a>
                 </li>
                 <?php if (!$isLoggedIn): ?>
                     <li class="nav-item">

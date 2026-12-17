@@ -14,13 +14,25 @@ if (!isset($pageTitle)) {
 
 // Set a default meta description only if the controller did not provide one
 if (!isset($metaDescription)) {
-     $metaDescription = 'AristaJogja dashboard';
+    $metaDescription = 'AristaJogja dashboard';
 }
-if (!isset($articleCount)) {
-    $articleCount = 0;
+
+$kbCount = 0;
+$kbDirPath = dirname(__DIR__, 2) . '/storage/chat_kb';
+if (is_dir($kbDirPath)) {
+    $kbFiles = glob($kbDirPath . '/*.md') ?: [];
+    $kbCount = count($kbFiles);
 }
-if (!isset($memberCount)) {
-    $memberCount = 0;
+
+$leadsCount = 0;
+try {
+    if (isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
+        $leadsCount = (int) $GLOBALS['pdo']->query('SELECT COUNT(*) FROM chat_sessions')->fetchColumn();
+    } elseif (isset($this) && isset($this->pdo) && $this->pdo instanceof PDO) {
+        $leadsCount = (int) $this->pdo->query('SELECT COUNT(*) FROM chat_sessions')->fetchColumn();
+    }
+} catch (\Throwable $e) {
+    $leadsCount = 0;
 }
 ?>
 <?php require_once __DIR__ . '/../layouts/header.php'; ?>
@@ -42,16 +54,16 @@ if (!isset($memberCount)) {
                 <div class="col-12 col-md-4">
                     <div class="card stat-card bg-primary text-white">
                         <div class="card-body">
-                            <h5 class="card-title"><?= (int) $articleCount ?></h5>
-                            <p class="card-text">Articles</p>
+                            <h5 class="card-title"><?= (int) $kbCount ?></h5>
+                            <p class="card-text mb-0"><a class="text-white text-decoration-none stretched-link" href="<?= $base ?>/dashboard/chat-kb">Knowledge Base AI</a></p>
                         </div>
                     </div>
                 </div>
                 <div class="col-12 col-md-4">
                     <div class="card stat-card bg-info text-white">
                         <div class="card-body">
-                            <h5 class="card-title"><?= (int) $memberCount ?></h5>
-                            <p class="card-text">Active Members</p>
+                            <h5 class="card-title"><?= (int) $leadsCount ?></h5>
+                            <p class="card-text mb-0"><a class="text-white text-decoration-none stretched-link" href="<?= $base ?>/dashboard/chat-leads">AI Chat Leads</a></p>
                         </div>
                     </div>
                 </div>
@@ -59,8 +71,7 @@ if (!isset($memberCount)) {
                     <div class="card stat-card bg-dark text-white">
                         <div class="card-body">
                             <h5 class="card-title"><i class="bi bi-search"></i></h5>
-                            <p class="card-text mb-0">Search Analytics</p>
-                            <a class="text-white small" href="<?= $base ?>/dashboard/search-analytics">Open &rarr;</a>
+                            <p class="card-text mb-0"><a class="text-white text-decoration-none stretched-link" href="<?= $base ?>/dashboard/search-analytics">Search Analytics</a></p>
                         </div>
                     </div>
                 </div>
