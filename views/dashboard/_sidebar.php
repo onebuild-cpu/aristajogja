@@ -22,8 +22,15 @@ if (!isset($currentPage)) {
                 </a>
             </li>
             <?php endif; ?>
+            <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'root'): ?>
             <li class="nav-item">
-                <a class="nav-link <?= ($currentPage === 'pages' || $currentPage === 'categories') ? 'active' : '' ?>" href="<?= $base ?>/dashboard/pages">
+                <a class="nav-link <?= ($currentPage === 'categories') ? 'active' : '' ?>" href="<?= $base ?>/dashboard/categories">
+                    <i class="bi bi-tags"></i> Categories
+                </a>
+            </li>
+            <?php endif; ?>
+            <li class="nav-item">
+                <a class="nav-link <?= ($currentPage === 'pages') ? 'active' : '' ?>" href="<?= $base ?>/dashboard/pages">
                     <i class="bi bi-file-earmark-code"></i> Pages
                 </a>
             </li>
