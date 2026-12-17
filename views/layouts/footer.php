@@ -261,27 +261,14 @@ $floatNonce = isset($GLOBALS['csp_nonce']) && $GLOBALS['csp_nonce'] !== '' ? ' n
       </span>
     </a>
 
-    <a class="arista-float-item" href="https://discord.com/users/aristajogja" target="_blank" rel="noopener noreferrer" role="menuitem">
-      <span class="arista-float-badge arista-badge-dc"><i class="bi bi-discord"></i></span>
-      <span>
-        <span class="arista-float-title">Discord</span>
-        <span class="arista-float-sub">Komunitas &amp; diskusi EV</span>
-      </span>
-    </a>
 
-    <button type="button" class="arista-float-item" id="aristaOpenQuickChat" role="menuitem">
+    <a class="arista-float-item" href="<?= isset($base) ? $base : '' ?>/chat" role="menuitem">
       <span class="arista-float-badge arista-badge-cm"><i class="bi bi-chat-dots-fill"></i></span>
       <span>
         <span class="arista-float-title">Chat with Me</span>
-        <span class="arista-float-sub">Kirim pesan cepat ke WA</span>
+        <span class="arista-float-sub">Tanya asisten virtual BYD</span>
       </span>
-    </button>
-
-    <form class="arista-quickchat-box" id="aristaQuickChatForm">
-      <input type="text" id="aristaChatName" placeholder="Nama Anda (opsional)">
-      <textarea id="aristaChatMsg" rows="2" placeholder="Tulis pertanyaan unit / test drive..." required></textarea>
-      <button type="submit" class="arista-quickchat-send">Kirim via WhatsApp</button>
-    </form>
+    </a>
   </div>
 
   <button type="button" class="arista-float-main-btn" id="aristaFloatingToggle" aria-expanded="false" aria-controls="aristaFloatingMenu" title="Buka Menu Chat">

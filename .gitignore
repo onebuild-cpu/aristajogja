@@ -1,4 +1,9 @@
 storage/
+!storage/
+storage/*
+!storage/chat_kb/
+storage/chat_kb/*
+!storage/chat_kb/*.md
 .env
 .env.local
 .env.production

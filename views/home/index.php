@@ -48,6 +48,7 @@ $bydLineup = [
         'tagline'        => 'Performance Electric Fastback Sedan',
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_seal.glb',
         'pageUrl'        => $base . '/byd/seal',
+        'flipRhd'        => true,
         'rotationOffset' => 0,
         'targetLength'   => 4.800,
     ],
@@ -56,6 +57,7 @@ $bydLineup = [
         'tagline'        => 'Dynamic Compact Electric SUV',
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_atto_3.glb',
         'pageUrl'        => $base . '/byd/atto-3',
+        'flipRhd'        => true,
         'rotationOffset' => 0,
         'targetLength'   => 4.450,
     ],
@@ -64,6 +66,7 @@ $bydLineup = [
         'tagline'        => 'Agile Urban Electric Hatchback',
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_seagull.glb',
         'pageUrl'        => $base . '/byd/atto-1',
+        'flipRhd'        => true,
         'rotationOffset' => 0,
         'targetLength'   => 3.550,
     ],
@@ -72,6 +75,7 @@ $bydLineup = [
         'tagline'        => 'Agile Compact Electric Hatchback',
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_dolphin.glb',
         'pageUrl'        => $base . '/byd/dolphin',
+        'flipRhd'        => true,
         'rotationOffset' => 0,
         'targetLength'   => 4.290,
     ],
@@ -88,6 +92,7 @@ $bydLineup = [
         'tagline'        => 'Flagship Mid-Size Performance Electric SUV',
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_sealion_7.glb',
         'pageUrl'        => $base . '/byd/sealion-7',
+        'flipRhd'        => true,
         'rotationOffset' => 0,
         'targetLength'   => 5.000,
     ],
@@ -96,6 +101,7 @@ $bydLineup = [
         'tagline'        => 'Ultra-Luxury Executive Electric MPV',
         'modelUrl'       => $base . '/assets/models/byd/denza_d9.glb',
         'pageUrl'        => $base . '/byd/denza-d9',
+        'flipRhd'        => true,
         'rotationOffset' => 3.14159265,
         'targetLength'   => 5.550,
     ],
@@ -104,6 +110,7 @@ $bydLineup = [
         'tagline'        => 'Flagship Performance Shooting Brake',
         'modelUrl'       => $base . '/assets/models/byd/2024%20Z9GT%20DM.glb',
         'pageUrl'        => $base . '/byd/denza-z9-gt',
+        'flipRhd'        => true,
         'rotationOffset' => 0,
         'targetLength'   => 5.195,
     ],
@@ -939,7 +946,8 @@ $bydLineup = [
                     const size = box.getSize(new THREE.Vector3());
                     const maxDim = Math.max(size.x, size.y, size.z);
                     if (maxDim > 0) {
-                        rawModel.scale.setScalar((item.targetLength || 4.6) / maxDim);
+                        const s = (item.targetLength || 4.6) / maxDim;
+                        rawModel.scale.set(item.flipRhd ? -s : s, s, s);
                     }
                     rawModel.updateMatrixWorld(true);
                     const scaledBox = new THREE.Box3();
@@ -1026,6 +1034,9 @@ $bydLineup = [
                                         darkGlass.metalness = 0.22;
                                         darkGlass.envMapIntensity = isD9 ? 0.85 : 0.76;
                                         darkGlass.depthWrite = false;
+                                        if (item.flipRhd) {
+                                            darkGlass.side = THREE.DoubleSide;
+                                        }
                                         darkGlass.needsUpdate = true;
                                         return darkGlass;
                                     }
@@ -1033,6 +1044,9 @@ $bydLineup = [
                                     m.envMapIntensity = 0.62;
                                     if (m.isMeshStandardMaterial && m.roughness < 0.65) {
                                         m.roughness = Math.max(0.15, Math.min(0.22, m.roughness * 0.9 + 0.04));
+                                    }
+                                    if (item.flipRhd) {
+                                        m.side = THREE.DoubleSide;
                                     }
                                     m.needsUpdate = true;
                                     return m;

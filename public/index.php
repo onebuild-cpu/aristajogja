@@ -194,6 +194,10 @@ $router->addRoute('dashboard/settings', 'AdminSettingController', 'index');
 $router->addRoute('dashboard/settings/update', 'AdminSettingController', 'update');
 
 
+// Chat assistant routes
+$router->addRoute('chat', 'ChatController', 'index');
+$router->addRoute('chat/send', 'ChatController', 'send');
+
 // Public category hub & digital brochure routes (e.g. /byd and /byd/seal) - MUST stay last
 $router->addRoute('([a-z0-9-]+)', 'PublicBrochureController', 'category');
 $router->addRoute('([a-z0-9-]+)/([a-z0-9-]+)', 'PublicBrochureController', 'show');
