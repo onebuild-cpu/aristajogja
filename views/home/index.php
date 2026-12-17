@@ -694,8 +694,6 @@ $bydLineup = [
 
         function hideShowroomHud() {
             if (showroomHeadings) showroomHeadings.classList.add('hud-idle-hidden');
-            if (navWheelEl) navWheelEl.classList.add('hud-idle-hidden');
-            if (zoomPillEl) zoomPillEl.classList.add('hud-idle-hidden');
             if (focusedCard && focusedCard.classList.contains('active')) {
                 focusedCard.classList.add('hud-idle-hidden');
             }
@@ -1063,7 +1061,47 @@ $bydLineup = [
         const raycaster = new THREE.Raycaster();
         const pointer = new THREE.Vector2();
         const tooltip = document.getElementById('car-tooltip');
+        const focusedCarCard = document.getElementById('focused-car-card');
         let pointerDownPos = { x: 0, y: 0 };
+        let tooltipAutoHideTimer = null;
+        let focusedCardAutoHideTimer = null;
+
+        function scheduleTooltipAutoHide() {
+            if (!tooltip) return;
+            if (tooltipAutoHideTimer) clearTimeout(tooltipAutoHideTimer);
+            tooltipAutoHideTimer = setTimeout(() => {
+                tooltip.style.display = 'none';
+            }, 2000);
+        }
+
+        function scheduleFocusedCardAutoHide() {
+            if (!focusedCarCard) return;
+            if (focusedCardAutoHideTimer) clearTimeout(focusedCardAutoHideTimer);
+            focusedCardAutoHideTimer = setTimeout(() => {
+                focusedCarCard.style.opacity = '0';
+                focusedCarCard.style.pointerEvents = 'none';
+                setTimeout(() => {
+                    if (focusedCarCard.style.opacity === '0') {
+                        focusedCarCard.style.display = 'none';
+                    }
+                }, 200);
+            }, 2000);
+        }
+
+        if (focusedCarCard) {
+            const cardObserver = new MutationObserver(() => {
+                const isVisible = window.getComputedStyle(focusedCarCard).display !== 'none' &&
+                                  window.getComputedStyle(focusedCarCard).opacity !== '0';
+                if (isVisible) {
+                    focusedCarCard.style.pointerEvents = 'auto';
+                    scheduleFocusedCardAutoHide();
+                }
+            });
+            cardObserver.observe(focusedCarCard, {
+                attributes: true,
+                attributeFilter: ['style', 'class']
+            });
+        }
 
         function updatePointer(event) {
             const rect = renderer.domElement.getBoundingClientRect();
@@ -1088,6 +1126,7 @@ $bydLineup = [
                 tooltip.textContent = focusedCar === car
                     ? `${car.userData.name}`
                     : `Fokus ke ${car.userData.name}`;
+                scheduleTooltipAutoHide();
             } else {
                 renderer.domElement.style.cursor = 'grab';
                 tooltip.style.display = 'none';
@@ -1105,6 +1144,12 @@ $bydLineup = [
                 const clickedCar = hitTestCar();
                 if (clickedCar) {
                     focusOnCar(clickedCar);
+                    if (focusedCarCard) {
+                        focusedCarCard.style.display = '';
+                        focusedCarCard.style.opacity = '1';
+                        focusedCarCard.style.pointerEvents = 'auto';
+                    }
+                    scheduleFocusedCardAutoHide();
                 }
             }
         });

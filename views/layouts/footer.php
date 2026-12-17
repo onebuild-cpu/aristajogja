@@ -93,7 +93,7 @@ $floatNonce = isset($GLOBALS['csp_nonce']) && $GLOBALS['csp_nonce'] !== '' ? ' n
   .arista-float-wrap {
     position: fixed;
     right: 20px;
-    bottom: 20px;
+    bottom: 116px;
     z-index: 1050;
     font-family: 'Poppins', system-ui, -apple-system, sans-serif;
   }
@@ -285,7 +285,13 @@ $floatNonce = isset($GLOBALS['csp_nonce']) && $GLOBALS['csp_nonce'] !== '' ? ' n
   </div>
 
   <button type="button" class="arista-float-main-btn" id="aristaFloatingToggle" aria-expanded="false" aria-controls="aristaFloatingMenu" title="Buka Menu Chat">
-    <i class="bi bi-whatsapp" id="aristaFloatingIcon"></i>
+    <svg id="aristaIconWa" viewBox="0 0 32 32" width="26" height="26" fill="#ffffff" aria-hidden="true">
+      <path d="M16 3C8.83 3 3 8.83 3 16c0 2.3.6 4.55 1.74 6.53L3 29l6.65-1.74A12.94 12.94 0 0 0 16 29c7.17 0 13-5.83 13-13S23.17 3 16 3zm0 23.7c-2 0-3.95-.54-5.66-1.56l-.4-.24-3.95 1.03 1.05-3.85-.26-.42A10.67 10.67 0 0 1 5.3 16C5.3 10.1 10.1 5.3 16 5.3S26.7 10.1 26.7 16 21.9 26.7 16 26.7zm5.85-8.02c-.32-.16-1.9-.94-2.2-1.05-.3-.1-.51-.16-.73.16-.21.32-.83 1.05-1.02 1.26-.19.22-.38.24-.7.08-.32-.16-1.36-.5-2.6-1.6-.96-.86-1.6-1.92-1.79-2.24-.19-.32-.02-.5.14-.66.14-.14.32-.38.48-.56.16-.19.21-.32.32-.54.1-.21.05-.4-.03-.56-.08-.16-.73-1.76-1-2.41-.26-.63-.53-.55-.73-.56h-.62c-.21 0-.56.08-.85.4-.3.32-1.12 1.1-1.12 2.68s1.15 3.11 1.31 3.33c.16.21 2.26 3.45 5.47 4.84.76.33 1.36.53 1.82.67.77.24 1.46.21 2.01.13.61-.09 1.9-.78 2.17-1.53.27-.75.27-1.39.19-1.53-.08-.13-.3-.21-.62-.37z"/>
+    </svg>
+    <svg id="aristaIconClose" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:none;">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
   </button>
 </div>
 
@@ -293,7 +299,8 @@ $floatNonce = isset($GLOBALS['csp_nonce']) && $GLOBALS['csp_nonce'] !== '' ? ' n
 (function () {
   const wrap = document.getElementById('aristaFloatingChat');
   const toggleBtn = document.getElementById('aristaFloatingToggle');
-  const iconEl = document.getElementById('aristaFloatingIcon');
+  const iconWa = document.getElementById('aristaIconWa');
+  const iconClose = document.getElementById('aristaIconClose');
   const quickBtn = document.getElementById('aristaOpenQuickChat');
   const quickBox = document.getElementById('aristaQuickChatForm');
   const nameInput = document.getElementById('aristaChatName');
@@ -304,8 +311,9 @@ $floatNonce = isset($GLOBALS['csp_nonce']) && $GLOBALS['csp_nonce'] !== '' ? ' n
   function setMenuState(isOpen) {
     wrap.classList.toggle('open', isOpen);
     toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    if (iconEl) {
-      iconEl.className = isOpen ? 'bi bi-x-lg' : 'bi bi-whatsapp';
+    if (iconWa && iconClose) {
+      iconWa.style.display = isOpen ? 'none' : 'block';
+      iconClose.style.display = isOpen ? 'block' : 'none';
     }
   }
 
