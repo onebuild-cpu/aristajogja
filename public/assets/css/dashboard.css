@@ -268,3 +268,42 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6,
 }
 
 .fw-black { font-weight: 900 !important; }
+
+
+/* Perlebar sidebar dashboard agar teks menu seperti AI Chat Leads & Knowledge Base AI lebih lega */
+@media (min-width: 768px) {
+  .sidebar,
+  #sidebarMenu {
+    width: 265px !important;
+    min-width: 265px !important;
+    max-width: 265px !important;
+    flex: 0 0 265px !important;
+  }
+  section.col-md-9.ms-sm-auto {
+    margin-left: 265px !important;
+    width: calc(100% - 265px) !important;
+    max-width: calc(100% - 265px) !important;
+    flex: 0 0 calc(100% - 265px) !important;
+  }
+}
+
+@media (min-width: 992px) {
+  .sidebar,
+  #sidebarMenu {
+    width: 280px !important;
+    min-width: 280px !important;
+    max-width: 280px !important;
+    flex: 0 0 280px !important;
+  }
+  section.col-md-9.ms-sm-auto.col-lg-10 {
+    margin-left: 280px !important;
+    width: calc(100% - 280px) !important;
+    max-width: calc(100% - 280px) !important;
+    flex: 0 0 calc(100% - 280px) !important;
+  }
+}
+
+.sidebar .nav-link,
+#sidebarMenu .nav-link {
+  white-space: nowrap;
+}
