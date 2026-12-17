@@ -1,3 +1,9 @@
+<style nonce="<?= htmlspecialchars((string) ($GLOBALS['csp_nonce'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+.navbar .navbar-nav .nav-link {
+    white-space: nowrap !important;
+    flex-shrink: 0;
+}
+</style>
 <?php
 $requestUri = '';
 if (isset($GLOBALS['requestUri'])) {

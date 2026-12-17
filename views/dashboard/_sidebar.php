@@ -23,17 +23,10 @@ if (!isset($currentPage)) {
             </li>
             <?php endif; ?>
             <li class="nav-item">
-                <a class="nav-link <?= ($currentPage === 'categories') ? 'active' : '' ?>" href="<?= $base ?>/dashboard/categories">
-                    <i class="bi bi-tags"></i> Categories
-                </a>
-            </li>
-            <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'root'): ?>
-            <li class="nav-item">
-                <a class="nav-link <?= ($currentPage === 'pages') ? 'active' : '' ?>" href="<?= $base ?>/dashboard/pages">
+                <a class="nav-link <?= ($currentPage === 'pages' || $currentPage === 'categories') ? 'active' : '' ?>" href="<?= $base ?>/dashboard/pages">
                     <i class="bi bi-file-earmark-code"></i> Pages
                 </a>
             </li>
-            <?php endif; ?>
             <li class="nav-item">
                 <a class="nav-link <?= ($currentPage === 'media') ? 'active' : '' ?>" href="<?= $base ?>/dashboard/media">
                     <i class="bi bi-images"></i> Media
@@ -69,14 +62,6 @@ if (!isset($currentPage)) {
             </li>
             <?php endif; ?>
             <li class="nav-item">
-                <form method="POST" action="<?= $base ?>/logout">
-                    <?= \App\Core\CsrfProtection::getHiddenInput() ?>
-                    <button type="submit" class="nav-link btn btn-link text-start w-100">
-                        <i class="bi bi-box-arrow-right"></i> Sign Out
-                    </button>
-                </form>
-            </li>
-                    <li class="nav-item">
                 <a class="nav-link <?= (isset($requestUri) && stripos($requestUri, 'dashboard/chat-leads') === 0) ? 'active' : '' ?>" href="<?= $base ?>/dashboard/chat-leads">
                     <i class="bi bi-chat-dots"></i> AI Chat Leads
                 </a>
@@ -86,6 +71,14 @@ if (!isset($currentPage)) {
                     <i class="bi bi-journal-text"></i> Knowledge Base AI
                 </a>
             </li>
-</ul>
+            <li class="nav-item mt-2 pt-2 border-top">
+                <form method="POST" action="<?= $base ?>/logout">
+                    <?= \App\Core\CsrfProtection::getHiddenInput() ?>
+                    <button type="submit" class="nav-link btn btn-link text-start w-100">
+                        <i class="bi bi-box-arrow-right"></i> Sign Out
+                    </button>
+                </form>
+            </li>
+        </ul>
     </div>
 </nav>
