@@ -11,7 +11,7 @@ if (!isset($pageTitle)) {
     $pageTitle = 'Booking Test Drive BYD Arista Jogja - Jadwalkan Sekarang';
 }
 if (!isset($metaDescription)) {
-    $metaDescription = 'Jadwalkan test drive mobil listrik BYD (Atto 1, Dolphin, Atto 3, M6, Seal, Sealion 7, Denza D9) di BYD Arista Jogja Jl. Magelang Km. 5,5 atau di rumah Anda bersama Mbak Ayu.';
+    $metaDescription = 'Jadwalkan test drive mobil listrik BYD (Atto 1, Dolphin, Atto 3, M6, Seal, Sealion 7, Danza D9) di BYD Arista Jogja Jl. Magelang Km. 5,5 atau di rumah Anda bersama Mbak Ayu.';
 }
 ?>
 <?php require_once __DIR__ . '/../layouts/header.php'; ?>
@@ -35,7 +35,7 @@ if (!isset($metaDescription)) {
                         <span class="badge rounded-pill bg-primary me-3 px-3 py-2">1</span>
                         <div class="flex-grow-1">
                             <h3 class="h6 fw-bold mb-1">Pilih Tipe Unit BYD</h3>
-                            <p class="small text-muted mb-0">Tentukan unit yang ingin Anda coba: BYD Atto 1, Dolphin, Atto 3, M6 (7-Seater), Seal, Sealion 7, atau Denza D9.</p>
+                            <p class="small text-muted mb-0">Tentukan unit yang ingin Anda coba: BYD Atto 1, Dolphin, Atto 3, M6 (7-Seater), Seal, Sealion 7, atau Danza D9.</p>
                         </div>
                     </li>
                     <li class="d-flex align-items-start mb-3">
@@ -99,7 +99,7 @@ if (!isset($metaDescription)) {
                     </h2>
                     <div id="faqAnswerOne" class="accordion-collapse collapse" aria-labelledby="faqOne" data-bs-parent="#faqAccordion">
                         <div class="accordion-body small">
-                            Ya. BYD Arista Jogja (Jl. Magelang Km. 5,5, Sleman, Yogyakarta) adalah dealer resmi penjualan unit baru BYD dan Denza dengan garansi resmi pabrik serta layanan purna jual lengkap.
+                            Ya. BYD Arista Jogja (Jl. Magelang Km. 5,5, Sleman, Yogyakarta) adalah dealer resmi penjualan unit baru BYD dan Danza dengan garansi resmi pabrik serta layanan purna jual lengkap.
                         </div>
                     </div>
                 </div>
@@ -125,7 +125,7 @@ if (!isset($metaDescription)) {
                     </h2>
                     <div id="faqAnswerThree" class="accordion-collapse collapse" aria-labelledby="faqThree" data-bs-parent="#faqAccordion">
                         <div class="accordion-body small">
-                            Tersedia lini lengkap BYD Indonesia: BYD Atto 1, BYD Dolphin, BYD Atto 3, BYD M6, BYD Seal, BYD Sealion 7, dan BYD Denza D9.
+                            Tersedia lini lengkap BYD Indonesia: BYD Atto 1, BYD Dolphin, BYD Atto 3, BYD M6, BYD Seal, BYD Sealion 7, dan Danza D9.
                         </div>
                     </div>
                 </div>

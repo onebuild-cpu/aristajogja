@@ -48,6 +48,7 @@ $bydLineup = [
         'tagline'        => 'Performance Electric Fastback Sedan',
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_seal.glb',
         'pageUrl'        => $base . '/byd/seal',
+        'flipRhd'        => true,
         'rotationOffset' => 0,
         'targetLength'   => 4.800,
     ],
@@ -56,6 +57,7 @@ $bydLineup = [
         'tagline'        => 'Dynamic Compact Electric SUV',
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_atto_3.glb',
         'pageUrl'        => $base . '/byd/atto-3',
+        'flipRhd'        => true,
         'rotationOffset' => 0,
         'targetLength'   => 4.450,
     ],
@@ -64,6 +66,7 @@ $bydLineup = [
         'tagline'        => 'Agile Urban Electric Hatchback',
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_seagull.glb',
         'pageUrl'        => $base . '/byd/atto-1',
+        'flipRhd'        => true,
         'rotationOffset' => 0,
         'targetLength'   => 3.550,
     ],
@@ -72,6 +75,7 @@ $bydLineup = [
         'tagline'        => 'Agile Compact Electric Hatchback',
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_dolphin.glb',
         'pageUrl'        => $base . '/byd/dolphin',
+        'flipRhd'        => true,
         'rotationOffset' => 0,
         'targetLength'   => 4.290,
     ],
@@ -88,6 +92,7 @@ $bydLineup = [
         'tagline'        => 'Flagship Mid-Size Performance Electric SUV',
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_sealion_7.glb',
         'pageUrl'        => $base . '/byd/sealion-7',
+        'flipRhd'        => true,
         'rotationOffset' => 0,
         'targetLength'   => 5.000,
     ],
@@ -96,6 +101,7 @@ $bydLineup = [
         'tagline'        => 'Ultra-Luxury Executive Electric MPV',
         'modelUrl'       => $base . '/assets/models/byd/denza_d9.glb',
         'pageUrl'        => $base . '/byd/denza-d9',
+        'flipRhd'        => true,
         'rotationOffset' => 3.14159265,
         'targetLength'   => 5.550,
     ],
@@ -104,6 +110,7 @@ $bydLineup = [
         'tagline'        => 'Flagship Performance Shooting Brake',
         'modelUrl'       => $base . '/assets/models/byd/2024%20Z9GT%20DM.glb',
         'pageUrl'        => $base . '/byd/denza-z9-gt',
+        'flipRhd'        => true,
         'rotationOffset' => 0,
         'targetLength'   => 5.195,
     ],
@@ -390,7 +397,7 @@ $bydLineup = [
                 <p class="lead text-light opacity-75 mb-4">Jelajahi lini kendaraan listrik BYD, promo terbaru, artikel wawasan EV, dan layanan konsultasi langsung bersama tim ARISTA Jogja.</p>
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn btn-info text-dark btn-lg fw-semibold" href="#virtual-showroom" id="btn-jump-showroom">Jelajahi Showroom 3D &darr;</a>
-                    <a class="btn btn-outline-light btn-lg fw-semibold" href="<?= $base ?>/artikel">Baca Artikel</a>
+                    <a class="btn btn-outline-light btn-lg fw-semibold" href="<?= $base ?>/chat">AI Chat</a>
                 </div>
             </div>
         </div>
@@ -438,10 +445,46 @@ $bydLineup = [
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
             <div>
-                <h2 class="fw-bold mb-1">Artikel Terbaru</h2>
-                <p class="text-muted mb-0">Bacaan terbaru dari AristaJogja.</p>
+                <h2 class="fw-bold mb-1">Pilihan Model BYD &amp; DANZA</h2>
+                <p class="text-muted mb-0">Jelajahi spesifikasi, fitur, dan ketersediaan unit di BYD Arista Jogja.</p>
             </div>
-            <a class="btn btn-outline-primary" href="<?= $base ?>/artikel">Lihat Semua</a>
+            <a class="btn btn-outline-primary" href="<?= $base ?>/chat">Konsultasi AI Chat</a>
+        </div>
+
+        <?php
+        $carModels = [
+            ['brand' => 'BYD', 'name' => 'BYD Atto 1', 'tag' => 'Compact EV', 'url' => '/byd/atto-1', 'desc' => 'Lincah untuk mobilitas harian kota dengan Blade Battery & layar sentuh 12,8 inci.'],
+            ['brand' => 'BYD', 'name' => 'BYD Atto 3', 'tag' => 'SUV EV', 'url' => '/byd/atto-3', 'desc' => 'SUV listrik e-Platform 3.0 dengan panoramic sunroof, electric tailgate, dan ADAS lengkap.'],
+            ['brand' => 'BYD', 'name' => 'BYD Dolphin', 'tag' => 'Hatchback EV', 'url' => '/byd/dolphin', 'desc' => 'Hatchback modern yang efisien dan praktis untuk penggunaan perkotaan.'],
+            ['brand' => 'BYD', 'name' => 'BYD M6 EV', 'tag' => 'MPV EV (6/7 Seater)', 'url' => '/byd/m6-ev', 'desc' => 'MPV keluarga bertenaga listrik dengan opsi 6-seater captain seat dan kabin lega.'],
+            ['brand' => 'BYD', 'name' => 'BYD M6 DM', 'tag' => 'Hybrid MPV', 'url' => '/byd/m6-dm', 'desc' => 'MPV keluarga dengan fleksibilitas teknologi hybrid untuk perjalanan jarak jauh.'],
+            ['brand' => 'BYD', 'name' => 'BYD Seal', 'tag' => 'Performance Sedan', 'url' => '/byd/seal', 'desc' => 'Sedan listrik aerodinamis dengan performa responsif dan konstruksi Cell-to-Body.'],
+            ['brand' => 'BYD', 'name' => 'BYD Sealion 7', 'tag' => 'Performance SUV', 'url' => '/byd/sealion-7', 'desc' => 'SUV performa tinggi dengan 15.6" rotatable display, 12 speaker Dynaudio, dan V2L.'],
+            ['brand' => 'BYD', 'name' => 'BYD Titan 7 DM', 'tag' => 'DM-P Off-Road SUV', 'url' => '/byd/titan-7-dm', 'desc' => 'SUV 7-seater DM-P 360 kW / 630 Nm dengan DiSus-C, multi-terrain modes, dan VtoL.'],
+            ['brand' => 'DANZA', 'name' => 'DANZA D9', 'tag' => 'Luxury MPV', 'url' => '/danza/d9', 'desc' => 'MPV mewah 7-seater dengan kursi pijat captain seat, 2nd-Gen Blade Battery, dan DiSus-C.'],
+            ['brand' => 'DANZA', 'name' => 'DANZA Z9 GT', 'tag' => 'Flagship GT', 'url' => '/danza/z9-gt', 'desc' => 'Grand tourer tri-motor e³ platform dengan rear wheel steering, 360° compass turn, dan LiDAR.'],
+        ];
+        ?>
+
+        <div class="row g-4">
+            <?php foreach ($carModels as $model): ?>
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge <?= ($model['brand'] === 'DANZA') ? 'bg-dark' : 'bg-primary' ?>"><?= htmlspecialchars($model['brand'], ENT_QUOTES, 'UTF-8') ?></span>
+                            <small class="text-muted"><?= htmlspecialchars($model['tag'], ENT_QUOTES, 'UTF-8') ?></small>
+                        </div>
+                        <h3 class="h5 fw-bold mb-2"><?= htmlspecialchars($model['name'], ENT_QUOTES, 'UTF-8') ?></h3>
+                        <p class="text-muted small flex-grow-1 mb-3"><?= htmlspecialchars($model['desc'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <a href="<?= $base . htmlspecialchars($model['url'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-dark stretched-link">
+                            Lihat Detail Model &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <?php endforeach; ?>
+        </div>
         </div>
 
         <?php if (empty($latestArticles)): ?>
@@ -694,8 +737,6 @@ $bydLineup = [
 
         function hideShowroomHud() {
             if (showroomHeadings) showroomHeadings.classList.add('hud-idle-hidden');
-            if (navWheelEl) navWheelEl.classList.add('hud-idle-hidden');
-            if (zoomPillEl) zoomPillEl.classList.add('hud-idle-hidden');
             if (focusedCard && focusedCard.classList.contains('active')) {
                 focusedCard.classList.add('hud-idle-hidden');
             }
@@ -941,7 +982,8 @@ $bydLineup = [
                     const size = box.getSize(new THREE.Vector3());
                     const maxDim = Math.max(size.x, size.y, size.z);
                     if (maxDim > 0) {
-                        rawModel.scale.setScalar((item.targetLength || 4.6) / maxDim);
+                        const s = (item.targetLength || 4.6) / maxDim;
+                        rawModel.scale.set(item.flipRhd ? -s : s, s, s);
                     }
                     rawModel.updateMatrixWorld(true);
                     const scaledBox = new THREE.Box3();
@@ -996,9 +1038,26 @@ $bydLineup = [
                                 const updatedMats = mats.map((m) => {
                                     const matName = (m.name || '').toLowerCase();
                                     const isAtto3 = /atto\s*3/i.test(item.name || '');
-                                    const isRoofGlassAtto3 = isAtto3 && isFlatRoofPiece && !/body|paint|carpaint|metal|frame|rail|antenna|trim|spoiler/i.test(matName);
+                                    const isAtto3SunroofMesh = /atto\s*3/i.test(item.name || '') && child.name === 'Roof_Glass_glass_0';
+                                    const isRoofGlassAtto3 = isAtto3SunroofMesh || (isAtto3 && isFlatRoofPiece && !/body|paint|carpaint|metal|frame|rail|antenna|trim|spoiler/i.test(matName));
                                     const isGlass = isRoofGlassAtto3 || m.transparent || (m.opacity !== undefined && m.opacity < 0.95) ||
                                                     /glass|window|windshield|windscreen|sunroof|moonroof|roof_glass|panoramic|skyroof|kaca|pane|glazing|tint/.test(matName) || (m.transmission && m.transmission > 0.1);
+
+                                    if (isAtto3SunroofMesh) {
+                                        child.visible = true;
+                                        const sunroofMat = new THREE.MeshPhysicalMaterial({
+                                            color: 0x06080c,
+                                            roughness: 0.06,
+                                            metalness: 0.2,
+                                            transparent: true,
+                                            opacity: 0.92,
+                                            depthWrite: true,
+                                            envMapIntensity: 1.1,
+                                            side: THREE.DoubleSide
+                                        });
+                                        sunroofMat.needsUpdate = true;
+                                        return sunroofMat;
+                                    }
 
                                     if (isGlass) {
                                         const darkGlass = m.clone();
@@ -1011,6 +1070,9 @@ $bydLineup = [
                                         darkGlass.metalness = 0.22;
                                         darkGlass.envMapIntensity = isD9 ? 0.85 : 0.76;
                                         darkGlass.depthWrite = false;
+                                        if (item.flipRhd) {
+                                            darkGlass.side = THREE.DoubleSide;
+                                        }
                                         darkGlass.needsUpdate = true;
                                         return darkGlass;
                                     }
@@ -1018,6 +1080,9 @@ $bydLineup = [
                                     m.envMapIntensity = 0.62;
                                     if (m.isMeshStandardMaterial && m.roughness < 0.65) {
                                         m.roughness = Math.max(0.15, Math.min(0.22, m.roughness * 0.9 + 0.04));
+                                    }
+                                    if (item.flipRhd) {
+                                        m.side = THREE.DoubleSide;
                                     }
                                     m.needsUpdate = true;
                                     return m;
@@ -1046,7 +1111,47 @@ $bydLineup = [
         const raycaster = new THREE.Raycaster();
         const pointer = new THREE.Vector2();
         const tooltip = document.getElementById('car-tooltip');
+        const focusedCarCard = document.getElementById('focused-car-card');
         let pointerDownPos = { x: 0, y: 0 };
+        let tooltipAutoHideTimer = null;
+        let focusedCardAutoHideTimer = null;
+
+        function scheduleTooltipAutoHide() {
+            if (!tooltip) return;
+            if (tooltipAutoHideTimer) clearTimeout(tooltipAutoHideTimer);
+            tooltipAutoHideTimer = setTimeout(() => {
+                tooltip.style.display = 'none';
+            }, 2000);
+        }
+
+        function scheduleFocusedCardAutoHide() {
+            if (!focusedCarCard) return;
+            if (focusedCardAutoHideTimer) clearTimeout(focusedCardAutoHideTimer);
+            focusedCardAutoHideTimer = setTimeout(() => {
+                focusedCarCard.style.opacity = '0';
+                focusedCarCard.style.pointerEvents = 'none';
+                setTimeout(() => {
+                    if (focusedCarCard.style.opacity === '0') {
+                        focusedCarCard.style.display = 'none';
+                    }
+                }, 200);
+            }, 2000);
+        }
+
+        if (focusedCarCard) {
+            const cardObserver = new MutationObserver(() => {
+                const isVisible = window.getComputedStyle(focusedCarCard).display !== 'none' &&
+                                  window.getComputedStyle(focusedCarCard).opacity !== '0';
+                if (isVisible) {
+                    focusedCarCard.style.pointerEvents = 'auto';
+                    scheduleFocusedCardAutoHide();
+                }
+            });
+            cardObserver.observe(focusedCarCard, {
+                attributes: true,
+                attributeFilter: ['style', 'class']
+            });
+        }
 
         function updatePointer(event) {
             const rect = renderer.domElement.getBoundingClientRect();
@@ -1071,6 +1176,7 @@ $bydLineup = [
                 tooltip.textContent = focusedCar === car
                     ? `${car.userData.name}`
                     : `Fokus ke ${car.userData.name}`;
+                scheduleTooltipAutoHide();
             } else {
                 renderer.domElement.style.cursor = 'grab';
                 tooltip.style.display = 'none';
@@ -1088,6 +1194,12 @@ $bydLineup = [
                 const clickedCar = hitTestCar();
                 if (clickedCar) {
                     focusOnCar(clickedCar);
+                    if (focusedCarCard) {
+                        focusedCarCard.style.display = '';
+                        focusedCarCard.style.opacity = '1';
+                        focusedCarCard.style.pointerEvents = 'auto';
+                    }
+                    scheduleFocusedCardAutoHide();
                 }
             }
         });

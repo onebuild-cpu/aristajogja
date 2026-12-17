@@ -141,6 +141,32 @@ if ($isVisitor) {
                 
                 <?php else: ?>
                 */ ?>
+                <li class="nav-item dropdown">
+                    <?php
+                    $carModelActive = '';
+                    if (stripos($requestUri ?? '', 'byd/') === 0 || stripos($requestUri ?? '', 'danza/') === 0) {
+                        $carModelActive = 'active';
+                    }
+                    ?>
+                    <a class="nav-link dropdown-toggle text-nowrap <?= $carModelActive ?>" href="#" id="carModelDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Car Model
+                    </a>
+                    <ul class="dropdown-menu shadow-sm border-0" aria-labelledby="carModelDropdown">
+                        <li><h6 class="dropdown-header text-uppercase small text-muted">BYD</h6></li>
+                        <li><a class="dropdown-item" href="<?= $base ?>/byd/atto-1">BYD Atto 1</a></li>
+                        <li><a class="dropdown-item" href="<?= $base ?>/byd/atto-3">BYD Atto 3</a></li>
+                        <li><a class="dropdown-item" href="<?= $base ?>/byd/dolphin">BYD Dolphin</a></li>
+                        <li><a class="dropdown-item" href="<?= $base ?>/byd/m6-ev">BYD M6 EV</a></li>
+                        <li><a class="dropdown-item" href="<?= $base ?>/byd/m6-dm">BYD M6 DM</a></li>
+                        <li><a class="dropdown-item" href="<?= $base ?>/byd/seal">BYD Seal</a></li>
+                        <li><a class="dropdown-item" href="<?= $base ?>/byd/sealion-7">BYD Sealion 7</a></li>
+                        <li><a class="dropdown-item" href="<?= $base ?>/byd/titan-7-dm">BYD Titan 7 DM</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><h6 class="dropdown-header text-uppercase small text-muted">DANZA</h6></li>
+                        <li><a class="dropdown-item" href="<?= $base ?>/danza/d9">DANZA D9</a></li>
+                        <li><a class="dropdown-item" href="<?= $base ?>/danza/z9-gt">DANZA Z9 GT</a></li>
+                    </ul>
+                </li>
                 <li class="nav-item">
                     <?php
                     $chatActive = '';

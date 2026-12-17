@@ -25,7 +25,7 @@ class PageController extends Controller
             'name' => 'BYD Arista Jogja',
             'url' => 'https://aristajogja.com/about',
             'telephone' => '+62-851-9087-9939',
-            'description' => 'Dealer resmi penjualan unit baru BYD dan Denza di Yogyakarta (Jl. Magelang Km. 5,5, Sleman). Layanan konsultasi, kredit, dan test drive bersama Mbak Ayu.',
+            'description' => 'Dealer resmi penjualan unit baru BYD dan Danza di Yogyakarta (Jl. Magelang Km. 5,5, Sleman). Layanan konsultasi, kredit, dan test drive bersama Mbak Ayu.',
             'address' => [
                 '@type' => 'PostalAddress',
                 'streetAddress' => 'Jl. Magelang Km. 5,5, Kutu Tegal, Sinduadi, Mlati',
@@ -64,7 +64,7 @@ class PageController extends Controller
                         [
                             '@type' => 'HowToStep',
                             'name' => 'Pilih Tipe Unit BYD',
-                            'text' => 'Tentukan model BYD yang ingin Anda coba (Atto 1, Dolphin, Atto 3, M6, Seal, Sealion 7, atau Denza D9).',
+                            'text' => 'Tentukan model BYD yang ingin Anda coba (Atto 1, Dolphin, Atto 3, M6, Seal, Sealion 7, atau Danza D9).',
                         ],
                         [
                             '@type' => 'HowToStep',
@@ -94,7 +94,7 @@ class PageController extends Controller
                             'name' => 'Apakah unit yang ditawarkan di AristaJogja adalah unit baru?',
                             'acceptedAnswer' => [
                                 '@type' => 'Answer',
-                                'text' => 'Ya, seluruh unit yang dipasarkan adalah unit baru resmi BYD dan Denza dengan garansi baterai dan kendaraan resmi.',
+                                'text' => 'Ya, seluruh unit yang dipasarkan adalah unit baru resmi BYD dan Danza dengan garansi baterai dan kendaraan resmi.',
                             ],
                         ],
                         [

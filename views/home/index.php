@@ -97,19 +97,19 @@ $bydLineup = [
         'targetLength'   => 5.000,
     ],
     [
-        'name'           => 'BYD Denza D9',
+        'name'           => 'Danza D9',
         'tagline'        => 'Ultra-Luxury Executive Electric MPV',
         'modelUrl'       => $base . '/assets/models/byd/denza_d9.glb',
-        'pageUrl'        => $base . '/byd/denza-d9',
+        'pageUrl'        => $base . '/danza/d9',
         'flipRhd'        => true,
         'rotationOffset' => 3.14159265,
         'targetLength'   => 5.550,
     ],
     [
-        'name'           => 'BYD Denza Z9 GT',
+        'name'           => 'Danza Z9 GT',
         'tagline'        => 'Flagship Performance Shooting Brake',
         'modelUrl'       => $base . '/assets/models/byd/2024%20Z9GT%20DM.glb',
-        'pageUrl'        => $base . '/byd/denza-z9-gt',
+        'pageUrl'        => $base . '/danza/z9-gt',
         'flipRhd'        => true,
         'rotationOffset' => 0,
         'targetLength'   => 5.195,
@@ -146,43 +146,42 @@ $bydLineup = [
 
     /* Bottom Interactive 3D Showroom Section */
     .byd-showroom-section {
+        display: flex;
+        flex-direction: column;
         position: relative;
         width: 100%;
         height: 78vh;
         min-height: 520px;
         max-height: 820px;
-        background-color: #eef2f6;
+        background-color: #ffffff;
         overflow: hidden;
         border-top: 1px solid rgba(56, 189, 248, 0.25);
     }
 
     @media (max-width: 767.98px) {
         .byd-showroom-section {
+        display: flex;
+        flex-direction: column;
             height: 68vh;
             min-height: 450px;
         }
     }
 
     #showroom-canvas {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
+        position: relative;
         display: block;
-        touch-action: pan-y;
+        width: 100%;
+        flex: 1 1 auto;
+        min-height: 480px;
     }
 
     .byd-showroom-headings {
-        position: absolute;
-        top: 6%;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 6;
+        position: relative;
+        z-index: 12;
         text-align: center;
-        pointer-events: none;
-        width: 92%;
-        max-width: 920px;
-        font-family: 'Poppins', sans-serif;
+        padding: 14px 16px 6px;
+        background: #ffffff;
+        pointer-events: auto;
     }
 
     .byd-showroom-headings h2 {
@@ -445,10 +444,46 @@ $bydLineup = [
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
             <div>
-                <h2 class="fw-bold mb-1">Artikel Terbaru</h2>
-                <p class="text-muted mb-0">Bacaan terbaru dari AristaJogja.</p>
+                <h2 class="fw-bold mb-1">Pilihan Model BYD &amp; DANZA</h2>
+                <p class="text-muted mb-0">Jelajahi spesifikasi, fitur, dan ketersediaan unit di BYD Arista Jogja.</p>
             </div>
-            <a class="btn btn-outline-primary" href="<?= $base ?>/artikel">Lihat Semua</a>
+            <a class="btn btn-outline-primary" href="<?= $base ?>/chat">Konsultasi AI Chat</a>
+        </div>
+
+        <?php
+        $carModels = [
+            ['brand' => 'BYD', 'name' => 'BYD Atto 1', 'tag' => 'Compact EV', 'url' => '/byd/atto-1', 'desc' => 'Lincah untuk mobilitas harian kota dengan Blade Battery & layar sentuh 12,8 inci.'],
+            ['brand' => 'BYD', 'name' => 'BYD Atto 3', 'tag' => 'SUV EV', 'url' => '/byd/atto-3', 'desc' => 'SUV listrik e-Platform 3.0 dengan panoramic sunroof, electric tailgate, dan ADAS lengkap.'],
+            ['brand' => 'BYD', 'name' => 'BYD Dolphin', 'tag' => 'Hatchback EV', 'url' => '/byd/dolphin', 'desc' => 'Hatchback modern yang efisien dan praktis untuk penggunaan perkotaan.'],
+            ['brand' => 'BYD', 'name' => 'BYD M6 EV', 'tag' => 'MPV EV (6/7 Seater)', 'url' => '/byd/m6-ev', 'desc' => 'MPV keluarga bertenaga listrik dengan opsi 6-seater captain seat dan kabin lega.'],
+            ['brand' => 'BYD', 'name' => 'BYD M6 DM', 'tag' => 'Hybrid MPV', 'url' => '/byd/m6-dm', 'desc' => 'MPV keluarga dengan fleksibilitas teknologi hybrid untuk perjalanan jarak jauh.'],
+            ['brand' => 'BYD', 'name' => 'BYD Seal', 'tag' => 'Performance Sedan', 'url' => '/byd/seal', 'desc' => 'Sedan listrik aerodinamis dengan performa responsif dan konstruksi Cell-to-Body.'],
+            ['brand' => 'BYD', 'name' => 'BYD Sealion 7', 'tag' => 'Performance SUV', 'url' => '/byd/sealion-7', 'desc' => 'SUV performa tinggi dengan 15.6" rotatable display, 12 speaker Dynaudio, dan V2L.'],
+            ['brand' => 'BYD', 'name' => 'BYD Titan 7 DM', 'tag' => 'DM-P Off-Road SUV', 'url' => '/byd/titan-7-dm', 'desc' => 'SUV 7-seater DM-P 360 kW / 630 Nm dengan DiSus-C, multi-terrain modes, dan VtoL.'],
+            ['brand' => 'DANZA', 'name' => 'DANZA D9', 'tag' => 'Luxury MPV', 'url' => '/danza/d9', 'desc' => 'MPV mewah 7-seater dengan kursi pijat captain seat, 2nd-Gen Blade Battery, dan DiSus-C.'],
+            ['brand' => 'DANZA', 'name' => 'DANZA Z9 GT', 'tag' => 'Flagship GT', 'url' => '/danza/z9-gt', 'desc' => 'Grand tourer tri-motor e³ platform dengan rear wheel steering, 360° compass turn, dan LiDAR.'],
+        ];
+        ?>
+
+        <div class="row g-4">
+            <?php foreach ($carModels as $model): ?>
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge <?= ($model['brand'] === 'DANZA') ? 'bg-dark' : 'bg-primary' ?>"><?= htmlspecialchars($model['brand'], ENT_QUOTES, 'UTF-8') ?></span>
+                            <small class="text-muted"><?= htmlspecialchars($model['tag'], ENT_QUOTES, 'UTF-8') ?></small>
+                        </div>
+                        <h3 class="h5 fw-bold mb-2"><?= htmlspecialchars($model['name'], ENT_QUOTES, 'UTF-8') ?></h3>
+                        <p class="text-muted small flex-grow-1 mb-3"><?= htmlspecialchars($model['desc'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <a href="<?= $base . htmlspecialchars($model['url'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-dark stretched-link">
+                            Lihat Detail Model &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <?php endforeach; ?>
+        </div>
         </div>
 
         <?php if (empty($latestArticles)): ?>
@@ -560,9 +595,9 @@ $bydLineup = [
 
         const CIRCLE_RADIUS = 5.6;
         const FLOOR_RADIUS = 38.0;
-        const CENTER_TARGET = new THREE.Vector3(0, 1.0, 0);
+        const CENTER_TARGET = new THREE.Vector3(0, 1.22, 0);
         const isMobile = window.innerWidth < 768;
-        const DEFAULT_CAM_POS = isMobile ? new THREE.Vector3(0, 7.2, 22.5) : new THREE.Vector3(0, 6.0, 18.5);
+        const DEFAULT_CAM_POS = isMobile ? new THREE.Vector3(0, 2.15, 21.8) : new THREE.Vector3(0, 1.65, 19.2);
 
         const canvas = document.getElementById('showroom-canvas');
         const stage = canvas.parentElement;
@@ -571,7 +606,7 @@ $bydLineup = [
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
         renderer.setSize(stage.clientWidth, stage.clientHeight);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.92;
+        renderer.toneMappingExposure = 1.08;
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -592,10 +627,10 @@ $bydLineup = [
             tex.colorSpace = THREE.SRGBColorSpace;
             return tex;
         }
-        scene.background = createStudioGradientTexture();
-        scene.fog = new THREE.Fog(0xeff3f8, 22, 52);
+        scene.background = new THREE.Color(0xffffff);
+        scene.fog = new THREE.Fog(0xffffff, 26, 60);
 
-        const camera = new THREE.PerspectiveCamera(36, stage.clientWidth / stage.clientHeight, 0.1, 120);
+        const camera = new THREE.PerspectiveCamera(28, stage.clientWidth / stage.clientHeight, 0.1, 120);
         camera.position.copy(DEFAULT_CAM_POS);
 
         const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -617,7 +652,7 @@ $bydLineup = [
             }
         );
 
-        const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 0.32);
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0xf8fafc, 1.05);
         scene.add(hemiLight);
         const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
         keyLight.position.set(10, 18, 10);
@@ -636,11 +671,16 @@ $bydLineup = [
 
         const floorMesh = new THREE.Mesh(
             new THREE.CircleGeometry(FLOOR_RADIUS, 72),
-            new THREE.MeshStandardMaterial({
-                color: 0xf1f5f9,
-                roughness: 0.13,
-                metalness: 0.22,
-                envMapIntensity: 0.95
+            new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                emissive: 0xffffff,
+                emissiveIntensity: 0.14,
+                roughness: 0.30,
+                metalness: 0.02,
+                reflectivity: 0.72,
+                clearcoat: 0.32,
+                clearcoatRoughness: 0.24,
+                envMapIntensity: 0.22
             })
         );
         floorMesh.rotation.x = -Math.PI / 2;
@@ -700,14 +740,14 @@ $bydLineup = [
         let hudIdleTimer = null;
 
         function hideShowroomHud() {
-            if (showroomHeadings) showroomHeadings.classList.add('hud-idle-hidden');
+            // keep showroom header visible above gallery
             if (focusedCard && focusedCard.classList.contains('active')) {
                 focusedCard.classList.add('hud-idle-hidden');
             }
         }
 
         function wakeShowroomHud() {
-            if (showroomHeadings) showroomHeadings.classList.remove('hud-idle-hidden');
+            // keep showroom header visible above gallery
             if (navWheelEl) navWheelEl.classList.remove('hud-idle-hidden');
             if (zoomPillEl) zoomPillEl.classList.remove('hud-idle-hidden');
             if (focusedCard && focusedCard.classList.contains('active')) {
@@ -913,7 +953,7 @@ $bydLineup = [
                     });
                     const preSize = preBox.getSize(new THREE.Vector3());
 
-                    // Hide baked-in studio floors (Z9 GT) and tiny flat ground rectangles (Denza D9)
+                    // Hide baked-in studio floors (Z9 GT) and tiny flat ground rectangles (Danza D9)
                     rawModel.traverse((node) => {
                         if (!node.isMesh || !node.geometry) return;
                         const nName = (node.name || '').toLowerCase();

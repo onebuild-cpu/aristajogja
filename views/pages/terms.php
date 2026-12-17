@@ -34,7 +34,7 @@ if (!isset($metaDescription)) {
         <p>Kami berupaya menyajikan spesifikasi teknis, fitur kendaraan, dan estimasi harga OTR Yogyakarta seakurat mungkin. Namun, detail spesifikasi maupun harga dapat berubah sewaktu-waktu sesuai pembaruan resmi dari pabrikan dan dealer tanpa kewajiban pemberitahuan terlebih dahulu.</p>
 
         <h2 class="h4 mt-4">Hak Kekayaan Intelektual</h2>
-        <p>Seluruh artikel, tata letak, dan konten editorial di AristaJogja.com dilindungi oleh hukum hak cipta. Nama, logo, dan merek dagang <strong>BYD</strong>, <strong>DENZA</strong>, serta seluruh nama model kendaraan merupakan milik sah pemegang merek masing-masing.</p>
+        <p>Seluruh artikel, tata letak, dan konten editorial di AristaJogja.com dilindungi oleh hukum hak cipta. Nama, logo, dan merek dagang <strong>BYD</strong>, <strong>DANZA</strong>, serta seluruh nama model kendaraan merupakan milik sah pemegang merek masing-masing.</p>
 
         <h2 class="h4 mt-4">Batasan Tanggung Jawab</h2>
         <p>AristaJogja.com tidak bertanggung jawab atas kerugian langsung maupun tidak langsung yang timbul akibat penafsiran informasi tanpa konfirmasi resmi terlebih dahulu kepada tim penjualan BYD Arista Jogja.</p>

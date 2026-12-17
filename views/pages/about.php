@@ -39,7 +39,7 @@ if (!isset($metaDescription)) {
                     <div class="card-body p-4">
                         <h3 class="h5 fw-bold mb-2">Penjualan Unit Baru BYD</h3>
                         <p class="text-muted small mb-0">
-                            Melayani pemesanan seluruh lini kendaraan listrik resmi BYD Indonesia, mulai dari <strong>BYD Atto 1, Dolphin, Atto 3, M6, Seal, Sealion 7, hingga Denza D9</strong> dengan garansi resmi pabrik.
+                            Melayani pemesanan seluruh lini kendaraan listrik resmi BYD Indonesia, mulai dari <strong>BYD Atto 1, Dolphin, Atto 3, M6, Seal, Sealion 7, hingga Danza D9</strong> dengan garansi resmi pabrik.
                         </p>
                     </div>
                 </div>

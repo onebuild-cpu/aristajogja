@@ -32,7 +32,7 @@ if (!isset($metaDescription)) {
                             <span class="badge bg-success mb-2">RESPON CEPAT VIA WHATSAPP</span>
                             <h2 class="h5 fw-bold mb-2">Mbak Ayu &mdash; Sales BYD Arista Jogja</h2>
                             <p class="text-muted small mb-3">
-                                Konsultasi pemilihan unit (Atto 1, Dolphin, Atto 3, M6, Seal, Sealion 7, Denza D9), pengiriman e-brosur, hitungan DP &amp; cicilan, serta booking test drive.
+                                Konsultasi pemilihan unit (Atto 1, Dolphin, Atto 3, M6, Seal, Sealion 7, Danza D9), pengiriman e-brosur, hitungan DP &amp; cicilan, serta booking test drive.
                             </p>
                             <a href="https://wa.me/6285190879939?text=Halo%20Mbak%20Ayu%2C%20saya%20melihat%20website%20AristaJogja.com%20dan%20ingin%20tanya%20info%20unit%20BYD." target="_blank" rel="noopener noreferrer" class="btn btn-success fw-semibold w-100">
                                 <i class="bi bi-whatsapp me-1"></i> WhatsApp: 0851-9087-9939

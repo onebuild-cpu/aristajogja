@@ -397,7 +397,7 @@ $bydLineup = [
                 <p class="lead text-light opacity-75 mb-4">Jelajahi lini kendaraan listrik BYD, promo terbaru, artikel wawasan EV, dan layanan konsultasi langsung bersama tim ARISTA Jogja.</p>
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn btn-info text-dark btn-lg fw-semibold" href="#virtual-showroom" id="btn-jump-showroom">Jelajahi Showroom 3D &darr;</a>
-                    <a class="btn btn-outline-light btn-lg fw-semibold" href="<?= $base ?>/artikel">Baca Artikel</a>
+                    <a class="btn btn-outline-light btn-lg fw-semibold" href="<?= $base ?>/chat">AI Chat</a>
                 </div>
             </div>
         </div>

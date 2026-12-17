@@ -29,7 +29,12 @@ class AdminPageController extends Controller
 
     public function index(): void
     {
-        $this->requireRoot();
+                $role = strtolower((string) ($_SESSION['role'] ?? ''));
+        if (!in_array($role, ['admin', 'root'], true)) {
+            $_SESSION['error'] = 'Access denied. Admin privileges required.';
+            $this->redirect('/dashboard');
+            return;
+        }
         $pages = $this->pageModel->findAllWithCategory();
 
         $this->view('dashboard/pages/index', [
@@ -42,7 +47,12 @@ class AdminPageController extends Controller
 
     public function create(): void
     {
-        $this->requireRoot();
+                $role = strtolower((string) ($_SESSION['role'] ?? ''));
+        if (!in_array($role, ['admin', 'root'], true)) {
+            $_SESSION['error'] = 'Access denied. Admin privileges required.';
+            $this->redirect('/dashboard');
+            return;
+        }
         $categories = $this->categoryModel->findAllOrdered();
 
         $this->view('dashboard/pages/form', [
@@ -70,7 +80,12 @@ class AdminPageController extends Controller
 
     public function store(): void
     {
-        $this->requireRoot();
+                $role = strtolower((string) ($_SESSION['role'] ?? ''));
+        if (!in_array($role, ['admin', 'root'], true)) {
+            $_SESSION['error'] = 'Access denied. Admin privileges required.';
+            $this->redirect('/dashboard');
+            return;
+        }
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/dashboard/pages');
             return;
@@ -99,7 +114,12 @@ class AdminPageController extends Controller
 
     public function edit(string $id): void
     {
-        $this->requireRoot();
+                $role = strtolower((string) ($_SESSION['role'] ?? ''));
+        if (!in_array($role, ['admin', 'root'], true)) {
+            $_SESSION['error'] = 'Access denied. Admin privileges required.';
+            $this->redirect('/dashboard');
+            return;
+        }
         $id = (int) $id;
         $page = $this->pageModel->findById($id);
         if (!$page) {
@@ -123,7 +143,12 @@ class AdminPageController extends Controller
 
     public function update(string $id): void
     {
-        $this->requireRoot();
+                $role = strtolower((string) ($_SESSION['role'] ?? ''));
+        if (!in_array($role, ['admin', 'root'], true)) {
+            $_SESSION['error'] = 'Access denied. Admin privileges required.';
+            $this->redirect('/dashboard');
+            return;
+        }
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/dashboard/pages');
             return;
@@ -161,7 +186,12 @@ class AdminPageController extends Controller
 
     public function delete(string $id): void
     {
-        $this->requireRoot();
+                $role = strtolower((string) ($_SESSION['role'] ?? ''));
+        if (!in_array($role, ['admin', 'root'], true)) {
+            $_SESSION['error'] = 'Access denied. Admin privileges required.';
+            $this->redirect('/dashboard');
+            return;
+        }
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/dashboard/pages');
             return;
