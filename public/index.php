@@ -194,6 +194,16 @@ $router->addRoute('dashboard/settings', 'AdminSettingController', 'index');
 $router->addRoute('dashboard/settings/update', 'AdminSettingController', 'update');
 
 
+// Dashboard AI Chat Leads & Transcripts routes
+$router->addRoute('dashboard/chat-leads', 'ChatLeadsController', 'index');
+$router->addRoute('dashboard/chat-leads/view', 'ChatLeadsController', 'show');
+$router->addRoute('dashboard/chat-leads/status', 'ChatLeadsController', 'updateStatus');
+
+// Dashboard AI Chat Knowledge Base routes
+$router->addRoute('dashboard/chat-kb', 'ChatKbController', 'index');
+$router->addRoute('dashboard/chat-kb/edit', 'ChatKbController', 'edit');
+$router->addRoute('dashboard/chat-kb/save', 'ChatKbController', 'save');
+
 // Chat assistant routes
 $router->addRoute('chat', 'ChatController', 'index');
 $router->addRoute('chat/send', 'ChatController', 'send');

@@ -76,6 +76,16 @@ if (!isset($currentPage)) {
                     </button>
                 </form>
             </li>
-        </ul>
+                    <li class="nav-item">
+                <a class="nav-link <?= (isset($requestUri) && stripos($requestUri, 'dashboard/chat-leads') === 0) ? 'active' : '' ?>" href="<?= $base ?>/dashboard/chat-leads">
+                    <i class="bi bi-chat-dots"></i> AI Chat Leads
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link <?= (isset($requestUri) && stripos($requestUri, 'dashboard/chat-kb') === 0) ? 'active' : '' ?>" href="<?= $base ?>/dashboard/chat-kb">
+                    <i class="bi bi-journal-text"></i> Knowledge Base AI
+                </a>
+            </li>
+</ul>
     </div>
 </nav>
