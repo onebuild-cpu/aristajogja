@@ -116,8 +116,8 @@ class ChatController extends Controller
 
     private function friendlyFallback(string $prefix = 'Maaf, asisten sedang ada kendala sebentar.'): string
     {
-        return $prefix . ' Kakak bisa langsung WhatsApp Mbak Ayu (0851-9087-9939) di '
-            . self::WA_MB_AYU_URL . ' ya.';
+        return $prefix . ' Kakak bisa langsung [chat WhatsApp ke Mbak Ayu]('
+            . self::WA_MB_AYU_URL . ') ya.';
     }
 
     private function extractName(string $text): ?string

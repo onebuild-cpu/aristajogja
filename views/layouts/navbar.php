@@ -135,6 +135,15 @@ if ($isVisitor) {
                 
                 <?php else: ?>
                 */ ?>
+                <li class="nav-item">
+                    <?php
+                    $chatActive = '';
+                    if (stripos($requestUri, 'chat') === 0) {
+                        $chatActive = 'active';
+                    }
+                    ?>
+                    <a class="nav-link <?= $chatActive ?>" href="<?= $base ?>/chat">AI Chat</a>
+                </li>
                 <?php if (!$isLoggedIn): ?>
                     <li class="nav-item">
                         <?php
@@ -144,15 +153,6 @@ if ($isVisitor) {
                         }
                         ?>
                         <a class="nav-link <?= $loginActive ?>" href="<?= $base ?>/login">Masuk</a>
-                    </li>
-                    <li class="nav-item">
-                        <?php
-                        $registerActive = '';
-                        if ($requestUri === 'register') {
-                            $registerActive = 'active';
-                        }
-                        ?>
-                        <a class="nav-link <?= $registerActive ?>" href="<?= $base ?>/register">Daftar</a>
                     </li>
                 <?php else: ?>
                     <?php if ($isVisitor): ?>

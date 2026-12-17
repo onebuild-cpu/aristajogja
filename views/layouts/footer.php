@@ -265,7 +265,7 @@ $floatNonce = isset($GLOBALS['csp_nonce']) && $GLOBALS['csp_nonce'] !== '' ? ' n
     <a class="arista-float-item" href="<?= isset($base) ? $base : '' ?>/chat" role="menuitem">
       <span class="arista-float-badge arista-badge-cm"><i class="bi bi-chat-dots-fill"></i></span>
       <span>
-        <span class="arista-float-title">Chat with Me</span>
+        <span class="arista-float-title">AI Chat</span>
         <span class="arista-float-sub">Tanya asisten virtual BYD</span>
       </span>
     </a>

@@ -17,9 +17,25 @@ function aristaRenderFormattedText(string $text): string {
     $escaped = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
     $bolded = preg_replace('/\*\*([^*]+)\*\*/u', '<strong>$1</strong>', $escaped);
     $baseStr = $bolded !== null ? $bolded : $escaped;
-    $linked = preg_replace(
-        '~(https?://[^\s<]+)~i',
-        '<a href="$1" target="_blank" rel="noopener noreferrer" class="arista-chat-link">$1</a>',
+    // Mask markdown links [label](https://...)
+    $mdLinked = preg_replace_callback(
+        '/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/i',
+        function (array $m): string {
+            return '<a href="' . $m[2] . '" target="_blank" rel="noopener noreferrer" class="arista-chat-link">' . $m[1] . '</a>';
+        },
+        $baseStr
+    );
+    $baseStr = $mdLinked !== null ? $mdLinked : $baseStr;
+    // Auto-link remaining bare URLs and mask Mbak Ayu's wa.me URL
+    $linked = preg_replace_callback(
+        '~(?<!href=")(https?://[^\s<]+)~i',
+        function (array $m): string {
+            $url = $m[1];
+            $label = (stripos($url, 'wa.me/6285190879939') !== false)
+                ? 'chat WhatsApp ke Mbak Ayu'
+                : $url;
+            return '<a href="' . $url . '" target="_blank" rel="noopener noreferrer" class="arista-chat-link">' . $label . '</a>';
+        },
         $baseStr
     );
     return $linked !== null ? $linked : $baseStr;
@@ -176,7 +192,7 @@ require_once __DIR__ . '/../layouts/navbar.php';
         </form>
       </div>
       <div class="arista-chat-footnote">
-        Asisten BYD Arista Jogja · Percakapan dapat diteruskan ke Mbak Ayu (0851-9087-9939)
+        Asisten BYD Arista Jogja · Percakapan dapat diteruskan ke <a href="https://wa.me/6285190879939" target="_blank" rel="noopener noreferrer" class="arista-chat-link">Mbak Ayu (0851-9087-9939)</a>
       </div>
     </div>
   </div>
@@ -205,7 +221,7 @@ require_once __DIR__ . '/../layouts/navbar.php';
   }
 
   function renderFormattedNode(container, text) {
-    const tokenRegex = /(\*\*[^*]+\*\*|https?:\/\/[^\s]+)/gi;
+    const tokenRegex = /(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*]+\*\*|https?:\/\/[^\s]+)/gi;
     let lastIndex = 0;
     let match;
     while ((match = tokenRegex.exec(text)) !== null) {
@@ -213,13 +229,22 @@ require_once __DIR__ . '/../layouts/navbar.php';
         container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
       }
       const token = match[0];
-      if (/^https?:\/\//i.test(token)) {
+      const mdLink = token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/i);
+      if (mdLink) {
+        const a = document.createElement('a');
+        a.href = mdLink[2];
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'arista-chat-link';
+        a.textContent = mdLink[1];
+        container.appendChild(a);
+      } else if (/^https?:\/\//i.test(token)) {
         const a = document.createElement('a');
         a.href = token;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
         a.className = 'arista-chat-link';
-        a.textContent = token;
+        a.textContent = /wa\.me\/6285190879939/i.test(token) ? 'chat WhatsApp ke Mbak Ayu' : token;
         container.appendChild(a);
       } else if (/^\*\*[^*]+\*\*$/.test(token)) {
         const strong = document.createElement('strong');
