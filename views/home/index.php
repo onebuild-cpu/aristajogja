@@ -68,6 +68,14 @@ $bydLineup = [
         'targetLength'   => 3.550,
     ],
     [
+        'name'           => 'BYD Dolphin',
+        'tagline'        => 'Agile Compact Electric Hatchback',
+        'modelUrl'       => $base . '/assets/models/byd/2024_byd_dolphin.glb',
+        'pageUrl'        => $base . '/byd/dolphin',
+        'rotationOffset' => 0,
+        'targetLength'   => 4.290,
+    ],
+    [
         'name'           => 'BYD M6',
         'tagline'        => 'Spacious 7-Seater Family Electric MPV',
         'modelUrl'       => $base . '/assets/models/byd/2024_byd_m6.glb',
@@ -987,8 +995,27 @@ $bydLineup = [
                                 const mats = Array.isArray(child.material) ? child.material : [child.material];
                                 const updatedMats = mats.map((m) => {
                                     const matName = (m.name || '').toLowerCase();
-                                    const isGlass = m.transparent || (m.opacity !== undefined && m.opacity < 0.95) ||
-                                                    /glass|window|windshield|windscreen|sunroof|moonroof|roof_glass|kaca|pane|glazing|tint/.test(matName) || (m.transmission && m.transmission > 0.1);
+                                    const isAtto3 = /atto\s*3/i.test(item.name || '');
+                                    const isAtto3SunroofMesh = /atto\s*3/i.test(item.name || '') && child.name === 'Roof_Glass_glass_0';
+                                    const isRoofGlassAtto3 = isAtto3SunroofMesh || (isAtto3 && isFlatRoofPiece && !/body|paint|carpaint|metal|frame|rail|antenna|trim|spoiler/i.test(matName));
+                                    const isGlass = isRoofGlassAtto3 || m.transparent || (m.opacity !== undefined && m.opacity < 0.95) ||
+                                                    /glass|window|windshield|windscreen|sunroof|moonroof|roof_glass|panoramic|skyroof|kaca|pane|glazing|tint/.test(matName) || (m.transmission && m.transmission > 0.1);
+
+                                    if (isAtto3SunroofMesh) {
+                                        child.visible = true;
+                                        const sunroofMat = new THREE.MeshPhysicalMaterial({
+                                            color: 0x06080c,
+                                            roughness: 0.06,
+                                            metalness: 0.2,
+                                            transparent: true,
+                                            opacity: 0.92,
+                                            depthWrite: true,
+                                            envMapIntensity: 1.1,
+                                            side: THREE.DoubleSide
+                                        });
+                                        sunroofMat.needsUpdate = true;
+                                        return sunroofMat;
+                                    }
 
                                     if (isGlass) {
                                         const darkGlass = m.clone();
