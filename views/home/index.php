@@ -171,7 +171,7 @@ $bydLineup = [
         position: relative;
         display: block;
         width: 100%;
-        flex: 1 1 auto;
+        flex: 1 1 0;
         min-height: 480px;
     }
 
@@ -276,7 +276,7 @@ $bydLineup = [
     .nav-wheel {
         position: absolute;
         bottom: 18px;
-        left: 18px;
+        left: 68px;
         z-index: 9;
         width: 94px;
         height: 94px;
@@ -332,7 +332,7 @@ $bydLineup = [
     .zoom-pill {
         position: absolute;
         bottom: 18px;
-        right: 18px;
+        right: 68px;
         z-index: 9;
         display: flex;
         flex-direction: column;
@@ -602,9 +602,18 @@ $bydLineup = [
         const canvas = document.getElementById('showroom-canvas');
         const stage = canvas.parentElement;
 
+        // Ukuran HARUS diambil dari canvas itu sendiri. Sebelumnya memakai ukuran <section>
+        // (termasuk judul), sehingga buffer render lebih tinggi dari canvas yang tampil
+        // dan gambar terkompresi vertikal (mobil terlihat gepeng).
+        function getCanvasSize() {
+            const r = canvas.getBoundingClientRect();
+            return { w: Math.max(1, Math.round(r.width)), h: Math.max(1, Math.round(r.height)) };
+        }
+        const initialSize = getCanvasSize();
+
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-        renderer.setSize(stage.clientWidth, stage.clientHeight);
+        renderer.setSize(initialSize.w, initialSize.h, false);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.08;
         renderer.shadowMap.enabled = true;
@@ -630,7 +639,7 @@ $bydLineup = [
         scene.background = new THREE.Color(0xffffff);
         scene.fog = new THREE.Fog(0xffffff, 26, 60);
 
-        const camera = new THREE.PerspectiveCamera(28, stage.clientWidth / stage.clientHeight, 0.1, 120);
+        const camera = new THREE.PerspectiveCamera(28, initialSize.w / initialSize.h, 0.1, 120);
         camera.position.copy(DEFAULT_CAM_POS);
 
         const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -669,23 +678,94 @@ $bydLineup = [
         keyLight.shadow.bias = -0.0005;
         scene.add(keyLight);
 
-        const floorMesh = new THREE.Mesh(
-            new THREE.CircleGeometry(FLOOR_RADIUS, 72),
-            new THREE.MeshPhysicalMaterial({
-                color: 0xffffff,
-                emissive: 0xffffff,
-                emissiveIntensity: 0.14,
-                roughness: 0.30,
-                metalness: 0.02,
-                reflectivity: 0.72,
-                clearcoat: 0.32,
-                clearcoatRoughness: 0.24,
-                envMapIntensity: 0.22
-            })
+        // ===== Lantai granit putih (putih bersih + bayangan + refleksi) =====
+        const FLOOR_REFLECTION = 0.22;   // 0 = tanpa refleksi, 1 = cermin penuh
+        const floorGeo = new THREE.CircleGeometry(FLOOR_RADIUS, 96);
+
+        function createGraniteTexture() {
+            const size = 512;
+            const c = document.createElement('canvas');
+            c.width = size; c.height = size;
+            const g = c.getContext('2d');
+            g.fillStyle = '#ffffff';
+            g.fillRect(0, 0, size, size);
+            // bintik halus khas granit putih
+            for (let i = 0; i < 2600; i++) {
+                const x = Math.random() * size, y = Math.random() * size;
+                const r = Math.random() * 1.3 + 0.3;
+                const a = Math.random() * 0.07 + 0.015;
+                g.fillStyle = Math.random() < 0.5 ? `rgba(120,130,145,${a})` : `rgba(170,178,190,${a})`;
+                g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(26, 26);
+            tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            return tex;
+        }
+
+        // alphaMap radial: dekat mobil refleksi terlihat, makin jauh makin putih polos
+        function createFloorFadeTexture(reflection) {
+            const size = 512;
+            const c = document.createElement('canvas');
+            c.width = size; c.height = size;
+            const g = c.getContext('2d');
+            const inner = Math.round(255 * (1 - reflection));
+            const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+            grad.addColorStop(0.0, `rgb(${inner},${inner},${inner})`);
+            grad.addColorStop(0.28, `rgb(${inner},${inner},${inner})`);
+            grad.addColorStop(0.55, 'rgb(255,255,255)');
+            grad.addColorStop(1.0, 'rgb(255,255,255)');
+            g.fillStyle = grad;
+            g.fillRect(0, 0, size, size);
+            return new THREE.CanvasTexture(c);
+        }
+
+        // Lapisan putih granit (tidak terpengaruh pencahayaan/tone mapping => selalu putih bersih)
+        const graniteMat = new THREE.MeshBasicMaterial({
+            color: 0xffffff,
+            map: createGraniteTexture(),
+            transparent: true,
+            opacity: 1,
+            depthWrite: false,
+            toneMapped: false
+        });
+        const graniteMesh = new THREE.Mesh(floorGeo, graniteMat);
+        graniteMesh.rotation.x = -Math.PI / 2;
+        graniteMesh.position.y = 0.002;
+        graniteMesh.renderOrder = -3;
+        scene.add(graniteMesh);
+
+        // Lapisan khusus penerima bayangan (bayangan tetap terlihat di atas lantai putih)
+        const floorShadowMesh = new THREE.Mesh(
+            floorGeo,
+            new THREE.ShadowMaterial({ opacity: 0.30, depthWrite: false })
         );
-        floorMesh.rotation.x = -Math.PI / 2;
-        floorMesh.receiveShadow = true;
-        scene.add(floorMesh);
+        floorShadowMesh.rotation.x = -Math.PI / 2;
+        floorShadowMesh.position.y = 0.004;
+        floorShadowMesh.receiveShadow = true;
+        floorShadowMesh.renderOrder = -2;
+        scene.add(floorShadowMesh);
+
+        // Refleksi planar (opsional, di-load dinamis supaya halaman tetap jalan walau file addon belum ada)
+        import(`${BASE_PATH}/assets/js/three/addons/objects/Reflector.js`).then(({ Reflector }) => {
+            const rs = Math.min(window.devicePixelRatio, 1.5) * (isMobile ? 0.5 : 0.75);
+            const mirror = new Reflector(new THREE.CircleGeometry(FLOOR_RADIUS, 96), {
+                textureWidth: Math.max(256, Math.round(initialSize.w * rs)),
+                textureHeight: Math.max(256, Math.round(initialSize.h * rs)),
+                clipBias: 0.003,
+                color: 0xffffff
+            });
+            mirror.rotation.x = -Math.PI / 2;
+            mirror.position.y = 0;
+            scene.add(mirror);
+            // lapisan putih dibuat semi-transparan agar refleksi tembus samar seperti granit
+            graniteMat.alphaMap = createFloorFadeTexture(FLOOR_REFLECTION);
+            graniteMat.needsUpdate = true;
+        }).catch((err) => {
+            console.warn('Reflector.js tidak ditemukan, lantai tanpa refleksi:', err);
+        });
 
         const ringMesh = new THREE.Mesh(
             new THREE.RingGeometry(CIRCLE_RADIUS + 2.6, CIRCLE_RADIUS + 2.75, 72),
@@ -693,6 +773,7 @@ $bydLineup = [
         );
         ringMesh.rotation.x = -Math.PI / 2;
         ringMesh.position.y = 0.01;
+        ringMesh.renderOrder = -1;
         scene.add(ringMesh);
 
         function createContactShadowTexture() {
@@ -1021,6 +1102,7 @@ $bydLineup = [
                     );
                     shadowPlane.rotation.x = -Math.PI / 2;
                     shadowPlane.position.y = 0.008;
+                    shadowPlane.renderOrder = -1;
                     carWrapper.add(shadowPlane);
 
                     const roofMinY = scaledSize.y * 0.84;
@@ -1208,11 +1290,16 @@ $bydLineup = [
             }
         });
 
-        window.addEventListener('resize', () => {
-            camera.aspect = stage.clientWidth / stage.clientHeight;
+        function handleResize() {
+            const { w, h } = getCanvasSize();
+            camera.aspect = w / h;
             camera.updateProjectionMatrix();
-            renderer.setSize(stage.clientWidth, stage.clientHeight);
-        });
+            renderer.setSize(w, h, false);
+        }
+        window.addEventListener('resize', handleResize);
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(handleResize).observe(canvas);
+        }
 
         function animate() {
             requestAnimationFrame(animate);
