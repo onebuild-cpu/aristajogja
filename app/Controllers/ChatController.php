@@ -194,14 +194,12 @@ class ChatController extends Controller
         return $output;
     }
 
-    private function askGemini(string $kbContext, array $history, string $customerName, string $customerPhone): string
+        private function askGemini(string $kbContext, array $history, string $customerName, string $customerPhone): string
     {
-        $apiKey = trim((string) Dotenv::get('GEMINI_API_KEY', ''));
-        $model = trim((string) Dotenv::get('GEMINI_MODEL', 'gemini-3.5-flash-lite'));
-
-        if ($apiKey === '') {
-            error_log('ChatController: GEMINI_API_KEY is empty.');
-            return $this->friendlyFallback('Maaf, asisten sedang belum aktif.');
+        $provider = strtolower(trim((string) Dotenv::get('AI_PROVIDER', 'groq')));
+        $provider = trim($provider, "\"'");
+        if ($provider === '') {
+            $provider = 'groq';
         }
 
         $systemPrompt = "Kamu adalah asisten virtual resmi BYD Arista Jogja yang ramah, ringkas, dan membantu dalam bahasa Indonesia santai namun sopan.\n"
@@ -212,6 +210,89 @@ class ChatController extends Controller
             . ($customerName !== '' ? "Nama pelanggan: {$customerName}.\n" : '')
             . ($customerPhone !== '' ? "Nomor WhatsApp pelanggan: {$customerPhone}.\n" : '')
             . "\n=== DOKUMEN PENGETAHUAN ===\n" . $kbContext;
+
+        if ($provider === 'groq') {
+            $groqKey = trim((string) Dotenv::get('GROQ_API_KEY', ''));
+            $groqKey = trim($groqKey, "\"'");
+
+            $rawModel = trim((string) Dotenv::get('GROQ_MODEL', 'openai/gpt-oss-120b'));
+            $rawModel = trim($rawModel, "\"'");
+            if (preg_match('/^([a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+)/', $rawModel, $m)) {
+                $groqModel = $m[1];
+            } else {
+                $groqModel = $rawModel !== '' ? $rawModel : 'openai/gpt-oss-120b';
+            }
+
+            if ($groqKey === '') {
+                error_log('ChatController: GROQ_API_KEY is empty.');
+                return $this->friendlyFallback('Mohon maaf, layanan respons otomatis sedang dalam pemeliharaan singkat. Silakan lanjutkan chat di sini atau hubungi Mbak Ayu (0851-9087-9939) via WhatsApp untuk bantuan cepat.');
+            }
+
+            $messages = [
+                ['role' => 'system', 'content' => $systemPrompt]
+            ];
+            $recentHistory = array_slice($history, -12);
+            foreach ($recentHistory as $row) {
+                $msgText = trim((string) ($row['message'] ?? ''));
+                if ($msgText === '') {
+                    continue;
+                }
+                $role = (($row['sender'] ?? '') === 'assistant') ? 'assistant' : 'user';
+                $messages[] = [
+                    'role' => $role,
+                    'content' => $msgText
+                ];
+            }
+
+            $payload = [
+                'model' => $groqModel,
+                'messages' => $messages,
+                'temperature' => 0.4,
+                'max_completion_tokens' => 700,
+            ];
+
+            $ch = curl_init('https://api.groq.com/openai/v1/chat/completions');
+            curl_setopt_array($ch, [
+                CURLOPT_POST => true,
+                CURLOPT_HTTPHEADER => [
+                    'Content-Type: application/json',
+                    'Authorization: Bearer ' . $groqKey,
+                ],
+                CURLOPT_POSTFIELDS => json_encode($payload),
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 25,
+            ]);
+
+            $rawResponse = curl_exec($ch);
+            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlErr = curl_error($ch);
+            curl_close($ch);
+
+            if ($rawResponse === false || $curlErr !== '') {
+                error_log('ChatController Groq cURL error: ' . $curlErr);
+                return $this->friendlyFallback('Mohon maaf, koneksi asisten sedang kurang stabil. Silakan coba kirim ulang atau hubungi Mbak Ayu (0851-9087-9939) via WhatsApp.');
+            }
+
+            $decoded = json_decode($rawResponse, true);
+            if ($httpCode < 200 || $httpCode >= 300) {
+                $errMsg = $decoded['error']['message'] ?? ('HTTP ' . $httpCode);
+                error_log('ChatController Groq API error (' . $groqModel . '): ' . $errMsg);
+                return $this->friendlyFallback('Mohon maaf, layanan asisten sedang padat atau dalam penyesuaian singkat. Silakan coba lagi atau hubungi Mbak Ayu (0851-9087-9939) via WhatsApp.');
+            }
+
+            $reply = $decoded['choices'][0]['message']['content'] ?? '';
+            $reply = trim((string) $reply);
+
+            return $reply !== '' ? $reply : $this->friendlyFallback('Mohon maaf, pertanyaan tersebut belum dapat diproses saat ini. Silakan ulangi dengan kalimat lain atau hubungi Mbak Ayu (0851-9087-9939) via WhatsApp.');
+        }
+
+        $apiKey = trim((string) Dotenv::get('GEMINI_API_KEY', ''));
+        $model = trim((string) Dotenv::get('GEMINI_MODEL', 'gemini-2.5-flash-lite'));
+
+        if ($apiKey === '') {
+            error_log('ChatController: GEMINI_API_KEY is empty.');
+            return $this->friendlyFallback('Mohon maaf, layanan respons otomatis sedang dalam pemeliharaan singkat. Silakan lanjutkan chat di sini atau hubungi Mbak Ayu (0851-9087-9939) via WhatsApp untuk bantuan cepat.');
+        }
 
         $contents = [];
         $recentHistory = array_slice($history, -12);
@@ -252,20 +333,20 @@ class ChatController extends Controller
 
         if ($rawResponse === false || $curlErr !== '') {
             error_log('ChatController cURL error: ' . $curlErr);
-            return $this->friendlyFallback('Maaf, koneksi asisten sedang ada kendala sebentar.');
+            return $this->friendlyFallback('Mohon maaf, koneksi asisten sedang kurang stabil. Silakan coba kirim ulang atau hubungi Mbak Ayu (0851-9087-9939) via WhatsApp.');
         }
 
         $decoded = json_decode($rawResponse, true);
         if ($httpCode < 200 || $httpCode >= 300) {
             $errMsg = $decoded['error']['message'] ?? ('HTTP ' . $httpCode);
             error_log('ChatController Gemini API error: ' . $errMsg);
-            return $this->friendlyFallback('Maaf, asisten sedang sibuk atau dalam perbaikan.');
+            return $this->friendlyFallback('Mohon maaf, layanan asisten sedang padat atau dalam penyesuaian singkat. Silakan coba lagi atau hubungi Mbak Ayu (0851-9087-9939) via WhatsApp.');
         }
 
         $reply = $decoded['candidates'][0]['content']['parts'][0]['text'] ?? '';
         $reply = trim((string) $reply);
 
-        return $reply !== '' ? $reply : $this->friendlyFallback('Maaf, saya belum bisa memproses pertanyaan itu sekarang.');
+        return $reply !== '' ? $reply : $this->friendlyFallback('Mohon maaf, pertanyaan tersebut belum dapat diproses saat ini. Silakan ulangi dengan kalimat lain atau hubungi Mbak Ayu (0851-9087-9939) via WhatsApp.');
     }
 
     private function getOrCreateSession(): array
