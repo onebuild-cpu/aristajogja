@@ -708,3 +708,33 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6,
     font-family: 'Poppins', sans-serif !important;
     font-weight: 600 !important;
 }
+/* ARISTAJOGJA_CHAT_UI_FIX */
+.chat-message table,
+.chat-bubble table {
+    width: 100%;
+    border-collapse: collapse;
+    display: block;
+    overflow-x: auto;
+    margin: 8px 0;
+    font-size: 0.92rem;
+}
+.chat-message th,
+.chat-message td,
+.chat-bubble th,
+.chat-bubble td {
+    border: 1px solid #dbe2ea;
+    padding: 6px 10px;
+    text-align: left;
+    vertical-align: top;
+}
+.dashboard-content,
+.dashboard-main {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.wa-float,
+.floating-wa,
+[class*="whatsapp-float"] {
+    z-index: 900;
+    bottom: 84px;
+}
