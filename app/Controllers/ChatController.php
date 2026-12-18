@@ -342,6 +342,7 @@ class ChatController extends Controller
             . "1. Jawab pertanyaan pelanggan berdasarkan dokumen pengetahuan di bawah ini.\n"
             . "2. Jangan mengarang angka harga OTR, kisaran harga (termasuk merek kompetitor), angka promo, atau syarat garansi yang tidak tertulis di dokumen.\n"
             . "2b. Jika merujuk ke [ARTIKEL TERKAIT] atau [HALAMAN MODEL & BROSUR DIGITAL TERKAIT], selalu sertakan tautan URL-nya dalam format Markdown [Judul](URL).\n"
+            . "2c. Prioritas sumber jika ada perbedaan angka atau data: untuk harga OTR dan promo gunakan prices.md; untuk spesifikasi teknis mobil, dimensi, varian, dan baterai gunakan units.md dan battery_flash.md. Jika tidak tercantum di file KB tersebut, baru gunakan data dari [HALAMAN MODEL & BROSUR DIGITAL TERKAIT] atau [ARTIKEL TERKAIT] yang paling baru.\n"
             . "3. Jika butuh konfirmasi detail lanjutan, arahkan dengan halus ke Mbak Ayu (0851-9087-9939 / " . self::WA_MB_AYU_URL . ").\n"
                         . "4. Jangan tanya nama pelanggan lagi jika nama sudah diketahui atau sudah muncul di riwayat chat.\n"
             . "5. Aturan format tabel: gunakan tabel Markdown standar (baris header, pemisah |---|, lalu isi) tanpa tag HTML seperti <br>. Jika satu sel punya beberapa poin, pisahkan dengan titik koma (;) atau pecah menjadi beberapa baris terpisah.\n"
