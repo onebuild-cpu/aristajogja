@@ -194,7 +194,117 @@ class ChatController extends Controller
         return $output;
     }
 
-        private function askGemini(string $kbContext, array $history, string $customerName, string $customerPhone): string
+        private function loadDynamicSiteContext(string $userMessage): string
+    {
+        $chunks = [];
+        $q = mb_strtolower(trim($userMessage), 'UTF-8');
+
+        // Ekstrak kata kunci unik (minimal 3 karakter) untuk mencocokkan judul/isi
+        $rawWords = preg_split('/[^\p{L}\p{N}-]+/u', $q) ?: [];
+        $stopWords = ['yang', 'dan', 'atau', 'untuk', 'dari', 'dengan', 'ini', 'itu', 'ada', 'apa', 'bisa', 'mau', 'saya', 'aku', 'kak', 'mas', 'mbak', 'info', 'tanya', 'dong', 'nih', 'ya', 'tidak', 'gak', 'nggak', 'bagaimana', 'gimana', 'berapa', 'byd', 'arista', 'jogja', 'mobil'];
+        $keywords = [];
+        foreach ($rawWords as $w) {
+            if (mb_strlen($w, 'UTF-8') >= 3 && !in_array($w, $stopWords, true)) {
+                $keywords[] = $w;
+            }
+        }
+        $keywords = array_slice(array_values(array_unique($keywords)), 0, 5);
+
+        try {
+            // 1. Halaman model mobil / brosur digital (tabel pages)
+            $pages = [];
+            if (!empty($keywords)) {
+                $likeConds = [];
+                $params = [];
+                foreach ($keywords as $kw) {
+                    $likeConds[] = '(p.title LIKE ? OR p.slug LIKE ? OR p.html_content LIKE ?)';
+                    $like = '%' . $kw . '%';
+                    $params[] = $like;
+                    $params[] = $like;
+                    $params[] = $like;
+                }
+                $sql = "SELECT p.title, p.slug, p.html_content, c.slug AS category_slug, c.name AS category_name
+                        FROM pages p
+                        INNER JOIN categories c ON c.id = p.category_id
+                        WHERE p.status = 'published' AND c.is_active = 1
+                          AND (" . implode(' OR ', $likeConds) . ")
+                        ORDER BY p.updated_at DESC
+                        LIMIT 4";
+                $stmt = $this->pdo->prepare($sql);
+                $stmt->execute($params);
+                $pages = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            }
+
+            // Fallback: jika tidak ada yang cocok kata kunci, ambil daftar halaman model terbaru (maks 5)
+            if (empty($pages)) {
+                $stmt = $this->pdo->query(
+                    "SELECT p.title, p.slug, p.html_content, c.slug AS category_slug, c.name AS category_name
+                     FROM pages p
+                     INNER JOIN categories c ON c.id = p.category_id
+                     WHERE p.status = 'published' AND c.is_active = 1 AND c.slug <> 'site-pages'
+                     ORDER BY p.title ASC
+                     LIMIT 5"
+                );
+                $pages = $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+            }
+
+            if (!empty($pages)) {
+                $lines = ["[HALAMAN MODEL & BROSUR DIGITAL TERKAIT]"];
+                foreach ($pages as $p) {
+                    $title = trim((string) ($p['title'] ?? ''));
+                    $url = Seo::absoluteUrl('/' . ltrim((string) ($p['category_slug'] ?? ''), '/') . '/' . ltrim((string) ($p['slug'] ?? ''), '/'));
+                    $plain = trim(preg_replace('/\s+/u', ' ', strip_tags((string) ($p['html_content'] ?? ''))) ?? '');
+                    $snippet = mb_substr($plain, 0, 280, 'UTF-8');
+                    $lines[] = "- {$title} ({$url})" . ($snippet !== '' ? ": {$snippet}..." : '');
+                }
+                $chunks[] = implode("\n", $lines);
+            }
+
+            // 2. Artikel blog terbaru / relevan (tabel articles)
+            $articles = [];
+            if (!empty($keywords)) {
+                $likeConds = [];
+                $params = [];
+                foreach ($keywords as $kw) {
+                    $likeConds[] = '(title LIKE ? OR excerpt LIKE ? OR content LIKE ?)';
+                    $like = '%' . $kw . '%';
+                    $params[] = $like;
+                    $params[] = $like;
+                    $params[] = $like;
+                }
+                $sql = "SELECT title, slug, excerpt, content
+                        FROM articles
+                        WHERE status = 'published'
+                          AND (" . implode(' OR ', $likeConds) . ")
+                        ORDER BY created_at DESC
+                        LIMIT 3";
+                $stmt = $this->pdo->prepare($sql);
+                $stmt->execute($params);
+                $articles = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            }
+
+            if (!empty($articles)) {
+                $lines = ["[ARTIKEL TERKAIT]"];
+                foreach ($articles as $a) {
+                    $title = trim((string) ($a['title'] ?? ''));
+                    $url = Seo::absoluteUrl('/artikel/' . ltrim((string) ($a['slug'] ?? ''), '/'));
+                    $rawText = trim((string) ($a['excerpt'] ?? ''));
+                    if ($rawText === '') {
+                        $rawText = trim((string) ($a['content'] ?? ''));
+                    }
+                    $plain = trim(preg_replace('/\s+/u', ' ', strip_tags($rawText)) ?? '');
+                    $snippet = mb_substr($plain, 0, 240, 'UTF-8');
+                    $lines[] = "- {$title} ({$url})" . ($snippet !== '' ? ": {$snippet}..." : '');
+                }
+                $chunks[] = implode("\n", $lines);
+            }
+        } catch (\Throwable $e) {
+            error_log('ChatController loadDynamicSiteContext error: ' . $e->getMessage());
+        }
+
+        return implode("\n\n", $chunks);
+    }
+    private function askGemini(string $kbContext, array $history, string $customerName, string $customerPhone): string
     {
         $provider = strtolower(trim((string) Dotenv::get('AI_PROVIDER', 'groq')));
         $provider = trim($provider, "\"'");
@@ -203,22 +313,29 @@ class ChatController extends Controller
         }
 
         // ARISTAJOGJA_KB_LOADER_HOOK
+        $lastUserMsg = '';
+        foreach (array_reverse($history) as $hRow) {
+            if (($hRow['sender'] ?? '') !== 'assistant' && trim((string) ($hRow['message'] ?? '')) !== '') {
+                $lastUserMsg = (string) $hRow['message'];
+                break;
+            }
+        }
+
         $kbLoaderFile = $this->kbDir . '/kb_loader.php';
         if (is_file($kbLoaderFile)) {
             require_once $kbLoaderFile;
-            if (function_exists('aristajogja_build_kb_context')) {
-                $lastUserMsg = '';
-                foreach (array_reverse($history) as $hRow) {
-                    if (($hRow['sender'] ?? '') !== 'assistant' && trim((string) ($hRow['message'] ?? '')) !== '') {
-                        $lastUserMsg = (string) $hRow['message'];
-                        break;
-                    }
-                }
-                $extraKb = aristajogja_build_kb_context($this->kbDir, $lastUserMsg);
+            if (function_exists('aristaLoadKnowledgeBase')) {
+                $extraKb = aristaLoadKnowledgeBase($lastUserMsg, $this->kbDir);
                 if ($extraKb !== '') {
                     $kbContext = $kbContext !== '' ? ($kbContext . "\n\n" . $extraKb) : $extraKb;
                 }
             }
+        }
+
+        // ARISTAJOGJA_DYNAMIC_DB_KB_HOOK
+        $dynamicDbContext = $this->loadDynamicSiteContext($lastUserMsg);
+        if ($dynamicDbContext !== '') {
+            $kbContext = $kbContext !== '' ? ($kbContext . "\n\n" . $dynamicDbContext) : $dynamicDbContext;
         }
         $systemPrompt = "Kamu adalah asisten virtual resmi BYD Arista Jogja yang ramah, ringkas, dan membantu dalam bahasa Indonesia santai namun sopan.\n"
             . "Aturan utama:\n"
