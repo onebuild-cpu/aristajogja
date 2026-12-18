@@ -113,7 +113,7 @@ class ChatLeadsController extends Controller
             return;
         }
 
-        $postedToken = (string) ($_POST['csrf_token'] ?? '');
+        $postedToken = (string) ($_POST['csrf_token'] ?? ($_POST['csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')));
         $sessionToken = (string) CsrfProtection::getToken();
         if ($postedToken === '' || $sessionToken === '' || !hash_equals($sessionToken, $postedToken)) {
             $_SESSION['error'] = 'Sesi keamanan tidak valid. Silakan coba lagi.';
