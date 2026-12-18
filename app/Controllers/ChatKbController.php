@@ -77,11 +77,11 @@ class ChatKbController extends Controller
             return;
         }
 
-        $postedToken = (string) ($_POST['csrf_token'] ?? '');
+        $postedToken = (string) ($_POST['csrf_token'] ?? ($_POST['csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')));
         $sessionToken = (string) CsrfProtection::getToken();
         if ($postedToken === '' || $sessionToken === '' || !hash_equals($sessionToken, $postedToken)) {
             $_SESSION['error'] = 'Sesi keamanan tidak valid. Silakan muat ulang halaman dan coba lagi.';
-            $this->redirect('/dashboard/chat-kb');
+            $this->redirect('/dashboard/chat-kb/edit?file=' . rawurlencode((string) ($_POST['filename'] ?? '')));
             return;
         }
 
@@ -114,7 +114,7 @@ class ChatKbController extends Controller
     {
         $userId = (int) ($_SESSION['user_id'] ?? 0);
         $role = strtolower((string) ($_SESSION['role'] ?? ''));
-        if ($userId <= 0 || $role === 'visitor') {
+        if ($userId <= 0 || !in_array($role, ['admin', 'root'], true)) {
             $_SESSION['error'] = 'Silakan masuk sebagai admin untuk mengelola Knowledge Base.';
             $this->redirect('/login');
             exit();

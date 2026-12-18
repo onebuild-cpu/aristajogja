@@ -29,7 +29,7 @@ require_once __DIR__ . '/../../layouts/navbar.php';
             <div class="card shadow-sm border-0">
                 <div class="card-body">
                     <form method="POST" action="<?= $base ?>/dashboard/chat-kb/save">
-                        <?= \App\Core\CsrfProtection::getHiddenInput() ?>
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) \App\Core\CsrfProtection::getToken(), ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="filename" value="<?= htmlspecialchars((string) $filename, ENT_QUOTES, 'UTF-8') ?>">
 
                         <div class="mb-3">
