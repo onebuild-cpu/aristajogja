@@ -337,3 +337,20 @@ $floatNonce = isset($GLOBALS['csp_nonce']) && $GLOBALS['csp_nonce'] !== '' ? ' n
 </script>
 </body>
 </html>
+<?php
+// ARISTAJOGJA_FOOTER_STYLE_GUARD
+$__reqUri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+$__isDash = (stripos($__reqUri, '/dashboard') !== false);
+$__isChat = (preg_match('#/chat(/|\?|$)#i', $__reqUri) === 1) && !$__isDash;
+$__nonce  = isset($nonce) && $nonce !== '' ? ' nonce="' . htmlspecialchars((string)$nonce, ENT_QUOTES, 'UTF-8') . '"' : '';
+if ($__isChat || $__isDash):
+?>
+<style<?= $__nonce ?>>
+<?php if ($__isChat): ?>
+  footer.site-footer, .site-footer, .arista-float-wrap, #aristaFloatingChat { display: none !important; }
+<?php endif; ?>
+<?php if ($__isDash): ?>
+  .arista-float-wrap, #aristaFloatingChat, .floating-wa, [class*="wa-float"] { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+<?php endif; ?>
+</style>
+<?php endif; ?>

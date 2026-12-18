@@ -1,0 +1,8 @@
+Atto 1(2026,City):30.08kWh/300km/DC30kW(STD,Dyn)|38.88kWh/380km/DC40kW(Prem)|AC6.6kW|55kW/135Nm|3925x1720x1590|STD OTR Jateng DIY ref 213jt(R15 steel 175/65)|Clr:Sprout Green,Apricity White,Cosmos Black|V2L 2.2kW
+Dolphin(Hatch):44.9kWh/410km/DC60kW/70kW/180Nm(Dyn)|60.48kWh/490km/DC80kW/150kW/310Nm(Prem)|AC7kW|4290x1770x1570|OTRjkt:360.5-429jt|Clr:Harbour Grey,Ski White,Atlantis Grey,Two-Tone
+Atto 3(SUV,2025):49.92kWh/410km/DC70kW/AC7kW/150kW/310Nm(Adv,Adv+,Sup)|4455x1875x1615|OTRjkt:390-415jt|Clr:Ski White,Harbour Gray,Cosmos Black,Surf Blue,Atlantis Grey|Sup:NFC/BT key,vent seat,Dirac
+M6 EV(MPV):55.4kWh/420km/DC89kW/120kW(Std)|71.8kWh/530km/DC115kW/150kW(Sup,Capt)|310Nm|AC7kW|4710x1810x1690|OTRjkt:383-433jt|Clr:Cosmos Black,Harbour Grey,Quartz Blue,Crystal White
+M6 DM(Hybrid):1.5L+120kW/210Nm|7.4/18.3kWh(EV 45/110km,comb >1300km)|4680-4710|Clr:Crystal White,Quartz Blue,Cosmos Black,Harbour Grey|Ref:65km/L(SOC+BBM full,HEV<25%),srv 1-3th 5.34jt,bat ref 37.78jt/80.94jt
+Seal(Sedan):82.56kWh|RWD 650km/230kW/360Nm(Prem,FSD)|AWD 580km/390kW/670Nm(Perf,Disus-C)|DC150kW/AC7kW|4800x1875x1460|OTRjkt:639-750jt|Clr:Aurora White,Cosmos Black,Atlantis Gray,Shark Gray
+Sealion 7(SUV):82.56kWh|RWD 567km/230kW/380Nm(Prem)|AWD 542km/390kW/690Nm(Perf)|DC150kW/AC11kW|4830x1925x1620|OTRjkt:620.5-710.5jt|Clr:Quantum Black,Aurora White,Atlantis Gray,Shark Gray
+TiTAN 7 DM(SUV 7-seat):1.5L Turbo,60L,5146x1995x1863,GC 205mm,WB 2920mm,V2L 6.6kW,9 airbag,ADAS Lv2(20),Sentry|FWD(DM-i):26.6kWh/EV110km/200kW/315Nm/8.4s/DC54kW/R19|AWD(DM-p):35.6kWh/EV155km/360kW/630Nm/4.8s/DC73kW/R20,Disus-C,kulkas,W-HUD,massage|Clr:Nebula Silver,Ti Grey,Cosmos Black

@@ -294,3 +294,24 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6,
     max-width: 270px !important;
   }
 }
+/* ARISTAJOGJA_ROW_WRAP_FIX */
+@media (min-width: 768px) {
+  .container-fluid > .row {
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+  }
+  .container-fluid > .row > .sidebar,
+  .container-fluid > .row > #sidebarMenu {
+    flex: 0 0 240px !important;
+    width: 240px !important;
+    max-width: 240px !important;
+  }
+  .container-fluid > .row > section,
+  .container-fluid > .row > main {
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-top: 0 !important;
+  }
+}

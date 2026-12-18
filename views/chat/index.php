@@ -155,6 +155,12 @@ require_once __DIR__ . '/../layouts/navbar.php';
     color: #6b7280;
     margin-top: 8px;
   }
+  /* ARISTAJOGJA_MD_TABLE_CSS */
+  .arista-table-wrap { width: 100%; overflow-x: auto; margin: 10px 0; }
+  .arista-chat-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: #fff; }
+  .arista-chat-table th, .arista-chat-table td { border: 1px solid #dbe2ea; padding: 8px 10px; text-align: left; vertical-align: top; }
+  .arista-chat-table thead th { background: #f1f5f9; font-weight: 600; color: #0f172a; }
+  .arista-chat-table tbody tr:nth-child(even) td { background: #f8fafc; }
 </style>
 
 <div class="arista-chat-page">
@@ -220,42 +226,109 @@ require_once __DIR__ . '/../layouts/navbar.php';
     thread.scrollTop = thread.scrollHeight;
   }
 
+  // ARISTAJOGJA_MD_TABLE_RENDERER
+  function renderInlineFormatted(container, text) {
+    const parts = String(text || '').split(/<br\s*\/?>/gi);
+    parts.forEach((part, idx) => {
+      if (idx > 0) container.appendChild(document.createElement('br'));
+      const tokenRegex = /(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*]+\*\*|https?:\/\/[^\s]+)/gi;
+      let lastIndex = 0;
+      let match;
+      while ((match = tokenRegex.exec(part)) !== null) {
+        if (match.index > lastIndex) {
+          container.appendChild(document.createTextNode(part.slice(lastIndex, match.index)));
+        }
+        const token = match[0];
+        const mdLink = token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/i);
+        if (mdLink) {
+          const a = document.createElement('a');
+          a.href = mdLink[2];
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'arista-chat-link';
+          a.textContent = mdLink[1];
+          container.appendChild(a);
+        } else if (/^https?:\/\//i.test(token)) {
+          const a = document.createElement('a');
+          a.href = token;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'arista-chat-link';
+          a.textContent = /wa\.me\/6285190879939/i.test(token) ? 'chat WhatsApp ke Mbak Ayu' : token;
+          container.appendChild(a);
+        } else if (/^\*\*[^*]+\*\*$/.test(token)) {
+          const strong = document.createElement('strong');
+          strong.textContent = token.slice(2, -2);
+          container.appendChild(strong);
+        }
+        lastIndex = match.index + token.length;
+      }
+      if (lastIndex < part.length) {
+        container.appendChild(document.createTextNode(part.slice(lastIndex)));
+      }
+    });
+  }
+
+  function parseTableRow(line) {
+    return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  }
+
+  function isTableSeparator(line) {
+    return /^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$/.test(line);
+  }
+
   function renderFormattedNode(container, text) {
-    const tokenRegex = /(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*]+\*\*|https?:\/\/[^\s]+)/gi;
-    let lastIndex = 0;
-    let match;
-    while ((match = tokenRegex.exec(text)) !== null) {
-      if (match.index > lastIndex) {
-        container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
-      }
-      const token = match[0];
-      const mdLink = token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/i);
-      if (mdLink) {
-        const a = document.createElement('a');
-        a.href = mdLink[2];
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.className = 'arista-chat-link';
-        a.textContent = mdLink[1];
-        container.appendChild(a);
-      } else if (/^https?:\/\//i.test(token)) {
-        const a = document.createElement('a');
-        a.href = token;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.className = 'arista-chat-link';
-        a.textContent = /wa\.me\/6285190879939/i.test(token) ? 'chat WhatsApp ke Mbak Ayu' : token;
-        container.appendChild(a);
-      } else if (/^\*\*[^*]+\*\*$/.test(token)) {
-        const strong = document.createElement('strong');
-        strong.textContent = token.slice(2, -2);
-        container.appendChild(strong);
-      }
-      lastIndex = match.index + token.length;
+    const lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+    let i = 0;
+    let textBuf = [];
+
+    function flushText() {
+      if (!textBuf.length) return;
+      renderInlineFormatted(container, textBuf.join('\n'));
+      textBuf = [];
     }
-    if (lastIndex < text.length) {
-      container.appendChild(document.createTextNode(text.slice(lastIndex)));
+
+    while (i < lines.length) {
+      const line = lines[i];
+      const next = lines[i + 1] || '';
+      if (line.includes('|') && isTableSeparator(next)) {
+        flushText();
+        const wrap = document.createElement('div');
+        wrap.className = 'arista-table-wrap';
+        const table = document.createElement('table');
+        table.className = 'arista-chat-table';
+
+        const thead = document.createElement('thead');
+        const trH = document.createElement('tr');
+        parseTableRow(line).forEach(cell => {
+          const th = document.createElement('th');
+          renderInlineFormatted(th, cell);
+          trH.appendChild(th);
+        });
+        thead.appendChild(trH);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        i += 2;
+        while (i < lines.length && lines[i].trim() !== '' && lines[i].includes('|')) {
+          const tr = document.createElement('tr');
+          parseTableRow(lines[i]).forEach(cell => {
+            const td = document.createElement('td');
+            renderInlineFormatted(td, cell);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+          i++;
+        }
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        container.appendChild(wrap);
+        continue;
+      }
+      textBuf.push(line);
+      i++;
     }
+    flushText();
   }
 
   function appendBubble(sender, text) {

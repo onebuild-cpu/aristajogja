@@ -202,11 +202,32 @@ class ChatController extends Controller
             $provider = 'groq';
         }
 
+        // ARISTAJOGJA_KB_LOADER_HOOK
+        $kbLoaderFile = $this->kbDir . '/kb_loader.php';
+        if (is_file($kbLoaderFile)) {
+            require_once $kbLoaderFile;
+            if (function_exists('aristajogja_build_kb_context')) {
+                $lastUserMsg = '';
+                foreach (array_reverse($history) as $hRow) {
+                    if (($hRow['sender'] ?? '') !== 'assistant' && trim((string) ($hRow['message'] ?? '')) !== '') {
+                        $lastUserMsg = (string) $hRow['message'];
+                        break;
+                    }
+                }
+                $extraKb = aristajogja_build_kb_context($this->kbDir, $lastUserMsg);
+                if ($extraKb !== '') {
+                    $kbContext = $kbContext !== '' ? ($kbContext . "\n\n" . $extraKb) : $extraKb;
+                }
+            }
+        }
         $systemPrompt = "Kamu adalah asisten virtual resmi BYD Arista Jogja yang ramah, ringkas, dan membantu dalam bahasa Indonesia santai namun sopan.\n"
             . "Aturan utama:\n"
             . "1. Jawab pertanyaan pelanggan berdasarkan dokumen pengetahuan di bawah ini.\n"
             . "2. Jangan mengarang harga OTR pasti, angka promo, atau syarat garansi yang tidak ada di dokumen.\n"
             . "3. Jika butuh konfirmasi detail lanjutan, arahkan dengan halus ke Mbak Ayu (0851-9087-9939 / " . self::WA_MB_AYU_URL . ").\n"
+                        . "4. Jangan tanya nama pelanggan lagi jika nama sudah diketahui atau sudah muncul di riwayat chat.\n"
+            . "5. Aturan format tabel: gunakan tabel Markdown standar (baris header, pemisah |---|, lalu isi) tanpa tag HTML seperti <br>. Jika satu sel punya beberapa poin, pisahkan dengan titik koma (;) atau pecah menjadi beberapa baris terpisah.\n"
+            . "6. Pastikan jawaban ringkas, rapi, dan gunakan spasi biasa (hindari spasi ganda/karakter khusus).\n"
             . ($customerName !== '' ? "Nama pelanggan: {$customerName}.\n" : '')
             . ($customerPhone !== '' ? "Nomor WhatsApp pelanggan: {$customerPhone}.\n" : '')
             . "\n=== DOKUMEN PENGETAHUAN ===\n" . $kbContext;
@@ -248,7 +269,8 @@ class ChatController extends Controller
                 'model' => $groqModel,
                 'messages' => $messages,
                 'temperature' => 0.4,
-                'max_completion_tokens' => 700,
+                'reasoning_effort' => 'low',
+                'max_completion_tokens' => 2048,
             ];
 
             $ch = curl_init('https://api.groq.com/openai/v1/chat/completions');

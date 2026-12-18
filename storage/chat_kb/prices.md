@@ -1,4 +1,2 @@
-# Informasi Harga, Promo & Simulasi Kredit
-- Harga OTR Yogyakarta, promo program cicilan/DP, dan simulasi kredit dapat berubah sewaktu-waktu.
-- Jangan mengarang angka harga pasti atau diskon yang tidak tertulis di dokumen.
-- Tawarkan bantuan perhitungan/simulasi detail bersama Mbak Ayu via WhatsApp.
+OTR/promo/DP/cicilan:Jogja,berubah sewaktu-waktu|No invent angka/diskon
+Action:Simulasi/hitung detail->WA Mbak Ayu
